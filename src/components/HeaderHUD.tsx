@@ -19,6 +19,10 @@ import {
   AlertTriangle,
   Skull,
   Sparkles,
+  ClipboardList,
+  Clock,
+  Layers,
+  CheckCircle,
 } from 'lucide-react';
 import { GameSpeed, GameState } from '../game/types';
 import { sound } from '../game/audio';
@@ -30,6 +34,8 @@ interface HeaderHUDProps {
   isMuted: boolean;
   unresolvedComplaintsCount: number;
   onOpenAnthropology: () => void;
+  onResumePlanning?: () => void;
+  onOpenDeferredEvents?: () => void;
 }
 
 export const HeaderHUD: React.FC<HeaderHUDProps> = ({
@@ -39,6 +45,8 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
   isMuted,
   unresolvedComplaintsCount,
   onOpenAnthropology,
+  onResumePlanning,
+  onOpenDeferredEvents,
 }) => {
   const totalMeters = Math.round(
     state.tbmKatarzyna.currentDistanceMeters + state.tbmFaustyna.currentDistanceMeters
@@ -74,9 +82,51 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
     state.historicalBonesCollected >= state.bonesRequiredForIdentification ||
     state.pendingIdentificationChoices !== null;
 
+  const nearestDeferredTime =
+    state.deferredEvents.length > 0
+      ? Math.min(...state.deferredEvents.map((de) => de.deferredMinutesLeft)).toFixed(1)
+      : null;
+
   return (
-    <header className="w-full bg-neutral-900 border-b border-neutral-800 text-neutral-100 select-none px-4 py-2.5 z-20 shadow-md">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <header className="w-full bg-neutral-900 border-b border-neutral-800 text-neutral-100 select-none z-20 shadow-md">
+      {/* 1. Planning Mode Top Banner */}
+      {state.isPlanningMode && (
+        <div className="bg-gradient-to-r from-cyan-950 via-neutral-900 to-cyan-950 border-b border-cyan-500/40 px-4 py-2 flex flex-wrap items-center justify-between gap-3 animate-pulse">
+          <div className="flex items-center gap-2.5 text-cyan-300 font-mono text-xs">
+            <ClipboardList className="w-4 h-4 text-cyan-400 shrink-0" />
+            <span>
+              <strong>TRYB PLANOWANIA INŻYNIERYJNEGO (PAUZA):</strong> Czas gry wstrzymany. Skonfiguruj parametry TBM, trasy objazdów i technologie.
+            </span>
+          </div>
+
+          {onResumePlanning && (
+            <button
+              type="button"
+              onClick={onResumePlanning}
+              className="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-neutral-950 font-tech font-bold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+            >
+              <CheckCircle className="w-3.5 h-3.5" />
+              <span>Zastosuj i Wznów (1 min wdrożenia)</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 2. Transition Countdown Notice */}
+      {state.transitionSecondsRemaining > 0 && !state.isPlanningMode && (
+        <div className="bg-amber-950/70 border-b border-amber-500/40 px-4 py-1.5 flex items-center justify-between text-xs font-mono text-amber-300">
+          <div className="flex items-center gap-2">
+            <Clock className="w-3.5 h-3.5 animate-spin text-amber-400" />
+            <span>
+              Wdrażanie procedur inżynieryjnych: <strong>Pozostało {state.transitionSecondsRemaining}s</strong> czasu gry
+            </span>
+          </div>
+          <span className="text-[10px] text-amber-400/80">Parametry w trakcie kalibracji</span>
+        </div>
+      )}
+
+      {/* Main Telemetry Header Bar */}
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
         {/* Left: Branding & Calendar */}
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
@@ -166,6 +216,22 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Deferred Events Button/Badge */}
+          {state.deferredEvents.length > 0 && onOpenDeferredEvents && (
+            <button
+              type="button"
+              onClick={onOpenDeferredEvents}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 transition-all cursor-pointer animate-pulse"
+              title="Kliknij, aby otworzyć listę odłożonych incydentów"
+            >
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <span className="font-bold">
+                Odłożone: {state.deferredEvents.length}
+              </span>
+              <span className="text-[10px] text-amber-400/80">({nearestDeferredTime}m)</span>
+            </button>
+          )}
 
           {/* Historical Bones & Anthropology Counter */}
           <button

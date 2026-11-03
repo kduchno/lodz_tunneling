@@ -15,6 +15,9 @@ import {
   startSideJobContract,
   startTechResearch,
   resolveDynamicEvent,
+  deferActiveEvent,
+  setPlanningMode,
+  resumeFromPlanning,
   startCitizenHelpJobContract,
   inspectBuilding,
   installBuildingSensor,
@@ -35,6 +38,7 @@ import { MilestonesAndLogs } from './components/MilestonesAndLogs';
 import { BuildingDetailModal } from './components/BuildingDetailModal';
 import { AnthropologyModal } from './components/AnthropologyModal';
 import { DynamicEventModal } from './components/DynamicEventModal';
+import { DeferredEventsModal } from './components/DeferredEventsModal';
 import { GameStatusModal } from './components/GameStatusModal';
 import {
   HardHat,
@@ -64,6 +68,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones'>('tbm');
   const [selectedStreetId, setSelectedStreetId] = useState<string | undefined>(undefined);
   const [isMuted, setIsMuted] = useState(sound.isMuted);
+  const [isDeferredModalOpen, setIsDeferredModalOpen] = useState(false);
 
   // Sync document.body.dataset.state for ultra-mode compliance
   useEffect(() => {
@@ -72,7 +77,7 @@ export default function App() {
 
   // Main simulation tick loop
   useEffect(() => {
-    if (gameState.status !== 'playing' || gameState.speed === 0) {
+    if (gameState.status !== 'playing' || gameState.speed === 0 || gameState.isPlanningMode) {
       return;
     }
 
@@ -82,6 +87,7 @@ export default function App() {
         if (
           prev.status !== 'playing' ||
           prev.speed === 0 ||
+          prev.isPlanningMode ||
           prev.activeEvent !== null ||
           prev.pendingIdentificationChoices !== null ||
           prev.selectedBuildingId !== null
@@ -94,7 +100,7 @@ export default function App() {
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [gameState.status, gameState.speed]);
+  }, [gameState.status, gameState.speed, gameState.isPlanningMode]);
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -117,17 +123,18 @@ export default function App() {
             ...prev,
             status: 'playing',
             speed: 1,
+            isPlanningMode: false,
           }));
         }
       } else if (e.key === 'm' || e.key === 'M') {
         const nextMuted = sound.toggleMute();
         setIsMuted(nextMuted);
       } else if (e.key === '1') {
-        setGameState((prev) => ({ ...prev, speed: 1 }));
+        setGameState((prev) => ({ ...prev, speed: 1, isPlanningMode: false }));
       } else if (e.key === '2') {
-        setGameState((prev) => ({ ...prev, speed: 2 }));
+        setGameState((prev) => ({ ...prev, speed: 2, isPlanningMode: false }));
       } else if (e.key === '5') {
-        setGameState((prev) => ({ ...prev, speed: 5 }));
+        setGameState((prev) => ({ ...prev, speed: 5, isPlanningMode: false }));
       } else if (e.key === 'k' || e.key === 'K') {
         setSelectedTBM('katarzyna');
         setActiveTab('tbm');
@@ -169,6 +176,7 @@ export default function App() {
       ...prev,
       speed,
       status: speed === 0 ? 'paused' : 'playing',
+      isPlanningMode: speed === 0 ? prev.isPlanningMode : false,
     }));
   }, []);
 
@@ -178,7 +186,22 @@ export default function App() {
   }, []);
 
   const handleUpdateTBM = useCallback(
-    (updates: Partial<Pick<TBMState, 'rpm' | 'thrustPressureBar' | 'slurryPressureBar' | 'status'>>) => {
+    (
+      updates: Partial<
+        Pick<
+          TBMState,
+          | 'rpm'
+          | 'thrustPressureBar'
+          | 'slurryPressureBar'
+          | 'status'
+          | 'foamInjectionActive'
+          | 'foamRateLitersMin'
+          | 'groutPressureBar'
+          | 'hyperbaricMode'
+          | 'torqueMode'
+        >
+      >
+    ) => {
       setGameState((prev) => setTBMControl(prev, selectedTBM, updates));
     },
     [selectedTBM]
@@ -216,6 +239,24 @@ export default function App() {
 
   const handleResolveDynamicEvent = useCallback((choiceIndex: number) => {
     setGameState((prev) => resolveDynamicEvent(prev, choiceIndex));
+  }, []);
+
+  const handleDeferDynamicEvent = useCallback(() => {
+    setGameState((prev) => deferActiveEvent(prev));
+  }, []);
+
+  const handleResolveDeferredChoice = useCallback((eventIndex: number, choiceIndex: number) => {
+    setGameState((prev) => resolveDynamicEvent(prev, choiceIndex, eventIndex));
+  }, []);
+
+  const handleEnterPlanningMode = useCallback(() => {
+    sound.playClick();
+    setGameState((prev) => setPlanningMode(prev, true));
+  }, []);
+
+  const handleResumePlanning = useCallback(() => {
+    sound.playClick();
+    setGameState((prev) => resumeFromPlanning(prev));
   }, []);
 
   const handleStreetSelectFromMap = useCallback((streetId: string) => {
@@ -277,6 +318,8 @@ export default function App() {
         isMuted={isMuted}
         unresolvedComplaintsCount={unresolvedComplaintsCount}
         onOpenAnthropology={handleOpenAnthropology}
+        onResumePlanning={handleResumePlanning}
+        onOpenDeferredEvents={() => setIsDeferredModalOpen(true)}
       />
 
       {/* Main Playfield Content */}
@@ -361,7 +404,7 @@ export default function App() {
             }`}
           >
             <FlaskConical className="w-4 h-4" />
-            <span>Badania B+R</span>
+            <span>Badania B+R (20)</span>
             {activeResearch && (
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             )}
@@ -380,7 +423,7 @@ export default function App() {
             }`}
           >
             <Coins className="w-4 h-4" />
-            <span>Kontrakty Budżetowe</span>
+            <span>Kontrakty Budżetowe ({gameState.sideJobs.length})</span>
           </button>
 
           <button
@@ -396,7 +439,7 @@ export default function App() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>Kamienie Milowe & Łączność</span>
+            <span>Kamienie Milowe & Raporty</span>
           </button>
         </div>
 
@@ -476,21 +519,33 @@ export default function App() {
         onClose={() => setGameState((prev) => ({ ...prev, pendingIdentificationChoices: null }))}
       />
 
-      {/* Dynamic Event Modal (Geological Surprises, Equipment Failure, Żubardź Vermin, Gold Cache) */}
+      {/* Dynamic Event Modal (Geological Surprises, Vermin, Gold Cache) with Deferral */}
       <DynamicEventModal
         event={gameState.activeEvent}
         budgetPLN={gameState.budgetPLN}
         onResolveChoice={handleResolveDynamicEvent}
+        onDeferEvent={handleDeferDynamicEvent}
+        canDefer={true}
+      />
+
+      {/* Deferred Events Queue Modal */}
+      <DeferredEventsModal
+        deferredEvents={gameState.deferredEvents}
+        budgetPLN={gameState.budgetPLN}
+        isOpen={isDeferredModalOpen}
+        onClose={() => setIsDeferredModalOpen(false)}
+        onResolveDeferredChoice={handleResolveDeferredChoice}
       />
 
       {/* Outcome / Pause Modals */}
       <GameStatusModal
         state={gameState}
         onResume={() => {
-          setGameState((prev) => ({ ...prev, status: 'playing', speed: 1 }));
+          setGameState((prev) => ({ ...prev, status: 'playing', speed: 1, isPlanningMode: false }));
         }}
         onRestart={handleRestart}
         onReturnToTitle={handleReturnToTitle}
+        onEnterPlanningMode={handleEnterPlanningMode}
       />
     </div>
   );

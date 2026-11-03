@@ -15,19 +15,29 @@ import {
   Flame,
   CloudRain,
   Wrench,
+  Clock4,
+  Hourglass,
 } from 'lucide-react';
 import { sound } from '../game/audio';
 
 interface DynamicEventModalProps {
   event: DynamicEvent | null;
   budgetPLN: number;
+  minutesDeferred?: number;
+  deferredMinutesLeft?: number;
   onResolveChoice: (choiceIndex: number) => void;
+  onDeferEvent?: () => void;
+  canDefer?: boolean;
 }
 
 export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
   event,
   budgetPLN,
+  minutesDeferred = 0,
+  deferredMinutesLeft = 10,
   onResolveChoice,
+  onDeferEvent,
+  canDefer = true,
 }) => {
   useEffect(() => {
     if (event) {
@@ -36,6 +46,8 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
   }, [event]);
 
   if (!event) return null;
+
+  const penaltyMultiplier = 1 + minutesDeferred * 0.1;
 
   const getCategoryBadge = (category: DynamicEvent['category']) => {
     switch (category) {
@@ -80,7 +92,8 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
   };
 
   const handleSelectChoice = (idx: number, costPLN: number) => {
-    if (budgetPLN < costPLN) {
+    const actualCost = Math.round(costPLN * penaltyMultiplier);
+    if (budgetPLN < actualCost) {
       sound.playAlert();
       return;
     }
@@ -88,20 +101,27 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
     onResolveChoice(idx);
   };
 
+  const handleDefer = () => {
+    if (onDeferEvent) {
+      sound.playClick();
+      onDeferEvent();
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm select-none animate-fadeIn">
-      <div className="w-full max-w-2xl bg-neutral-900 border border-amber-500/60 rounded-2xl p-6 shadow-2xl relative overflow-hidden text-neutral-100">
+      <div className="w-full max-w-2xl bg-neutral-900 border border-amber-500/60 rounded-2xl p-6 shadow-2xl relative overflow-hidden text-neutral-100 max-h-[92vh] overflow-y-auto">
         {/* Urgent Glow Accent */}
         <div className="absolute -top-20 -right-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
 
         {/* Top Header */}
         <div className="flex items-center justify-between gap-3 border-b border-neutral-800 pb-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
               <AlertOctagon className="w-6 h-6 animate-pulse" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {getCategoryBadge(event.category)}
                 <span className="text-xs font-mono text-neutral-400">Pilny Raport Terenowy</span>
               </div>
@@ -111,6 +131,22 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Deferred Warning if already postponed */}
+        {minutesDeferred > 0 && (
+          <div className="mb-3 p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/50 flex items-center justify-between text-xs font-mono">
+            <div className="flex items-center gap-2 text-rose-300">
+              <Hourglass className="w-4 h-4 text-rose-400 animate-spin" />
+              <span>
+                Incydent odłożony: <strong>{minutesDeferred.toFixed(1)} min</strong> temu.
+                Kara za zwłokę: <strong>+{Math.round((penaltyMultiplier - 1) * 100)}%</strong> do kosztów i strat.
+              </span>
+            </div>
+            <span className="text-amber-400 font-bold whitespace-nowrap">
+              Pozostało {Math.max(0, deferredMinutesLeft).toFixed(1)} min
+            </span>
+          </div>
+        )}
 
         {/* Location & Details */}
         <div className="flex items-center gap-2 text-xs text-neutral-400 font-mono mb-3 bg-neutral-950 px-3 py-1.5 rounded-lg border border-neutral-800">
@@ -128,9 +164,16 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
           Wybierz Działanie Inżynieryjne:
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 mb-4">
           {event.choices.map((choice, idx) => {
-            const canAfford = budgetPLN >= choice.costPLN;
+            const actualCost = Math.round(choice.costPLN * penaltyMultiplier);
+            const actualDelay = Math.round(choice.delayDays * penaltyMultiplier);
+            const actualTrust = choice.publicTrustChange < 0
+              ? Math.round(choice.publicTrustChange * penaltyMultiplier)
+              : choice.publicTrustChange;
+            const actualWear = Math.round((choice.cutterWearChange || 0) * penaltyMultiplier);
+
+            const canAfford = budgetPLN >= actualCost;
 
             return (
               <button
@@ -161,10 +204,15 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
                     <span className="text-[10px] text-neutral-500">Koszt:</span>
                     <div
                       className={`font-bold ${
-                        choice.costPLN > 0 ? 'text-amber-400' : 'text-neutral-400'
+                        actualCost > 0 ? 'text-amber-400' : 'text-neutral-400'
                       }`}
                     >
-                      {choice.costPLN > 0 ? `-${(choice.costPLN / 1000).toFixed(0)}k PLN` : '0 PLN'}
+                      {actualCost > 0 ? `-${(actualCost / 1000).toFixed(0)}k PLN` : '0 PLN'}
+                      {minutesDeferred > 0 && choice.costPLN > 0 && (
+                        <span className="text-[9px] text-rose-400 ml-1 font-normal">
+                          (+{Math.round((penaltyMultiplier - 1) * 100)}%)
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -172,10 +220,10 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
                     <span className="text-[10px] text-neutral-500">Opóźnienie:</span>
                     <div
                       className={`font-bold ${
-                        choice.delayDays > 0 ? 'text-rose-400' : 'text-emerald-400'
+                        actualDelay > 0 ? 'text-rose-400' : 'text-emerald-400'
                       }`}
                     >
-                      {choice.delayDays > 0 ? `+${choice.delayDays} dni` : 'Brak opóźnień'}
+                      {actualDelay > 0 ? `+${actualDelay} dni` : 'Brak opóźnień'}
                     </div>
                   </div>
 
@@ -183,11 +231,11 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
                     <span className="text-[10px] text-neutral-500">Zaufanie Łodzian:</span>
                     <div
                       className={`font-bold ${
-                        choice.publicTrustChange >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        actualTrust >= 0 ? 'text-emerald-400' : 'text-rose-400'
                       }`}
                     >
-                      {choice.publicTrustChange >= 0 ? '+' : ''}
-                      {choice.publicTrustChange}%
+                      {actualTrust >= 0 ? '+' : ''}
+                      {actualTrust}%
                     </div>
                   </div>
 
@@ -197,15 +245,15 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
                       className={`font-bold ${
                         choice.structuralIntegrityChange > 0
                           ? 'text-emerald-400'
-                          : choice.cutterWearChange > 0
+                          : actualWear > 0
                           ? 'text-rose-400'
                           : 'text-neutral-300'
                       }`}
                     >
                       {choice.structuralIntegrityChange > 0
                         ? `+${choice.structuralIntegrityChange}% ocalenia`
-                        : choice.cutterWearChange > 0
-                        ? `+${choice.cutterWearChange}% zużycia`
+                        : actualWear > 0
+                        ? `+${actualWear}% zużycia`
                         : 'Stabilnie'}
                     </div>
                   </div>
@@ -216,7 +264,7 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
                     {Boolean(choice.goldFoundPLN && choice.goldFoundPLN > 0) && (
                       <span className="text-amber-300 font-bold flex items-center gap-1">
                         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                        Złoto do Budżetu: +{((choice.goldFoundPLN || 0) / 1_000_000).toFixed(1)} mln PLN
+                        Złoto do Budżetu: +{((choice.goldFoundPLN || 0) / 1_000_000).toFixed(1)} mln PLN (nagroda stała)
                       </span>
                     )}
                     {Boolean(choice.bonesFound && choice.bonesFound > 0) && (
@@ -230,6 +278,27 @@ export const DynamicEventModal: React.FC<DynamicEventModalProps> = ({
             );
           })}
         </div>
+
+        {/* Defer Event Section */}
+        {canDefer && onDeferEvent && (
+          <div className="pt-3 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="text-[11px] text-neutral-400 font-mono flex items-center gap-1.5">
+              <Clock4 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>
+                Możesz odłożyć ten incydent o maks. <strong>10 minut</strong>. Za każdą minutę zwłoki kary wzrastają o +10%.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDefer}
+              className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-amber-400 border border-amber-500/40 rounded-xl font-tech font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Odłóż Decyzję (Maks 10 min)</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

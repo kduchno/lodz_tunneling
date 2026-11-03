@@ -16,6 +16,8 @@ import {
   HeartHandshake,
   TrainFront,
   Sparkles,
+  ClipboardList,
+  X,
 } from 'lucide-react';
 import { sound } from '../game/audio';
 
@@ -24,6 +26,7 @@ interface GameStatusModalProps {
   onResume: () => void;
   onRestart: () => void;
   onReturnToTitle: () => void;
+  onEnterPlanningMode?: () => void;
 }
 
 export const GameStatusModal: React.FC<GameStatusModalProps> = ({
@@ -31,9 +34,10 @@ export const GameStatusModal: React.FC<GameStatusModalProps> = ({
   onResume,
   onRestart,
   onReturnToTitle,
+  onEnterPlanningMode,
 }) => {
   const isGameOver = state.status === 'gameover';
-  const isPaused = state.status === 'paused';
+  const isPaused = state.status === 'paused' && !state.isPlanningMode;
   const isVictory = isGameOver && state.gameOverReason === 'victory';
 
   useEffect(() => {
@@ -94,7 +98,19 @@ export const GameStatusModal: React.FC<GameStatusModalProps> = ({
 
         {/* 1. PAUSE MODAL */}
         {isPaused && (
-          <div className="text-center">
+          <div className="text-center relative">
+            {/* Quick close into planning mode */}
+            {onEnterPlanningMode && (
+              <button
+                type="button"
+                onClick={onEnterPlanningMode}
+                className="absolute top-0 right-0 p-1.5 rounded-lg bg-neutral-800 text-neutral-400 hover:text-neutral-100 hover:bg-neutral-700 transition-colors"
+                title="Zamknij okno i przejdź do trybu planowania"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+
             <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-3">
               <Play className="w-6 h-6 fill-current" />
             </div>
@@ -113,6 +129,18 @@ export const GameStatusModal: React.FC<GameStatusModalProps> = ({
               >
                 Wznów Prace (Spacja)
               </button>
+
+              {onEnterPlanningMode && (
+                <button
+                  type="button"
+                  onClick={onEnterPlanningMode}
+                  className="w-full py-2.5 px-4 bg-cyan-600/30 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/50 font-tech font-bold text-xs rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <ClipboardList className="w-4 h-4 text-cyan-400" />
+                  Tryb Planowania Inżynieryjnego (Zamknij)
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onRestart}

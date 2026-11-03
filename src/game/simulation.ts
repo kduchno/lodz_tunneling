@@ -126,6 +126,7 @@ export function createInitialBuildings(): BuildingInfo[] {
 
 export function createInitialTechTree(): TechUpgrade[] {
   return [
+    // TIER 1 - Podstawowe Innowacje (5 - 15 minut)
     {
       id: 'tech_diamond_cutters',
       name: 'Diamentowe Dyski Skrawające z Węglikiem Wolframu',
@@ -133,8 +134,10 @@ export function createInitialTechTree(): TechUpgrade[] {
       tier: 1,
       prerequisites: [],
       costPLN: 3_200_000,
-      durationDays: 3,
+      durationDays: 0.1,
       progressDays: 0,
+      durationMinutes: 5,
+      progressMinutes: 0,
       status: 'available',
       description: 'Wzmocnione twardospiekami dyski rolkowe na tarczy skrawającej. Zwiększają tempo penetracji skał i redukują tempo zużycia ostrzy.',
       benefitsSummary: '+25% prędkość wiercenia TBM, -35% tempo zużycia dysków',
@@ -144,35 +147,40 @@ export function createInitialTechTree(): TechUpgrade[] {
       },
     },
     {
+      id: 'tech_polymer_foam',
+      name: 'Kondycjonowanie Gruntu Pianą Polimerową',
+      category: 'tbm_mechanics',
+      tier: 1,
+      prerequisites: [],
+      costPLN: 2_600_000,
+      durationDays: 0.2,
+      progressDays: 0,
+      durationMinutes: 10,
+      progressMinutes: 0,
+      status: 'available',
+      description: 'Dozowanie biodegradowalnej piany redukuje tarcie urobku w komorze ciśnieniowej i stabilizuje przodek w spoistych iłach.',
+      benefitsSummary: '-25% zużycie dysków, -30% ryzyko osiadania gruntu',
+      effects: {
+        cutterWearReductionPct: 25,
+        subsidenceRiskReductionPct: 30,
+      },
+    },
+    {
       id: 'tech_georadar_3d',
       name: 'Wielospektralny Georadar 3D (Prześwietlanie Przodka)',
       category: 'geology_scanners',
       tier: 1,
       prerequisites: [],
       costPLN: 2_800_000,
-      durationDays: 3,
+      durationDays: 0.15,
       progressDays: 0,
+      durationMinutes: 8,
+      progressMinutes: 0,
       status: 'available',
-      description: 'Skaner mikrofalowy montowany bezpośrednio w głowicy tarczy, wykrywający podziemne głazy narzutowe i pustki z wyprzedzeniem 20 metrów.',
+      description: 'Skaner mikrofalowy montowany w głowicy tarczy, wykrywający głazy narzutowe i kawerny z wyprzedzeniem 25 metrów.',
       benefitsSummary: '-30% ryzyka przestojów, -25% ryzyko osiadania gruntu',
       effects: {
         subsidenceRiskReductionPct: 25,
-      },
-    },
-    {
-      id: 'tech_its_traffic',
-      name: 'System Inteligentnego Sterowania Ruchem (ITS Łódź)',
-      category: 'traffic_its',
-      tier: 1,
-      prerequisites: [],
-      costPLN: 2_400_000,
-      durationDays: 2,
-      progressDays: 0,
-      status: 'available',
-      description: 'Integracja sygnalizacji świetlnej MPK z miejskim systemem telemetrycznym budowy. Zielona fala dla autobusów zastępczych i transportu tubingów.',
-      benefitsSummary: '+20% średnia płynność ruchu, -40% kosztów objazdów dziennie',
-      effects: {
-        trafficFlowBonusPct: 20,
       },
     },
     {
@@ -182,13 +190,33 @@ export function createInitialTechTree(): TechUpgrade[] {
       tier: 1,
       prerequisites: [],
       costPLN: 1_900_000,
-      durationDays: 2,
+      durationDays: 0.12,
       progressDays: 0,
+      durationMinutes: 6,
+      progressMinutes: 0,
       status: 'available',
-      description: 'System tłumienia wibracji niskoczęstotliwościowych na tarczy i w piwnicach kamienic. Eliminuje drżenie szyb i mebli w mieszkaniach.',
-      benefitsSummary: '-45% skarg mieszkańców na hałas i drgania, +10% bazowe zaufanie',
+      description: 'Tłumienie wibracji niskoczęstotliwościowych na tarczy i w piwnicach kamienic. Eliminuje drżenie szyb i mebli w nocy.',
+      benefitsSummary: '-45% skarg mieszkańców na hałas i drgania',
       effects: {
         noiseComplaintMitigationPct: 45,
+      },
+    },
+    {
+      id: 'tech_its_traffic',
+      name: 'System Inteligentnego Sterowania Ruchem (ITS Łódź)',
+      category: 'traffic_its',
+      tier: 1,
+      prerequisites: [],
+      costPLN: 2_400_000,
+      durationDays: 0.25,
+      progressDays: 0,
+      durationMinutes: 12,
+      progressMinutes: 0,
+      status: 'available',
+      description: 'Integracja sygnalizacji świetlnej MPK z telemetrią budowy. Zielona fala dla autobusów zastępczych i transportu tubingów.',
+      benefitsSummary: '+20% średnia płynność ruchu, -40% kosztów objazdów dziennie',
+      effects: {
+        trafficFlowBonusPct: 20,
       },
     },
     {
@@ -198,15 +226,55 @@ export function createInitialTechTree(): TechUpgrade[] {
       tier: 1,
       prerequisites: [],
       costPLN: 3_500_000,
-      durationDays: 3,
+      durationDays: 0.3,
       progressDays: 0,
+      durationMinutes: 15,
+      progressMinutes: 0,
       status: 'available',
-      description: 'Nowoczesny moduł komory dekompresyjnej dla nurków górniczych wymieniających dyski pod ciśnieniem 4 barów.',
+      description: 'Nowoczesny moduł dekompresyjny dla nurków górniczych wymieniających dyski pod ciśnieniem 4 barów.',
       benefitsSummary: '-50% czas serwisu TBM, -35% koszt wymiany dysków',
       effects: {
         maintenanceCostReductionPct: 35,
       },
     },
+    {
+      id: 'tech_ultrasonic_pest_barrier',
+      name: 'Ultradźwiękowe Bariery na Gryzonie (Żubardź)',
+      category: 'worker_safety',
+      tier: 1,
+      prerequisites: [],
+      costPLN: 1_400_000,
+      durationDays: 0.15,
+      progressDays: 0,
+      durationMinutes: 8,
+      progressMinutes: 0,
+      status: 'available',
+      description: 'Generatory częstotliwości odstraszającej w kanałach burzowych Żubardzia. Zapobiegają ucieczce szczurów do kamienic podczas drążenia.',
+      benefitsSummary: 'Eliminuje ryzyko plag gryzoni na Żubardziu, +10% zaufania lokatorów',
+      effects: {
+        noiseComplaintMitigationPct: 20,
+      },
+    },
+    {
+      id: 'tech_exoskeleton_crew',
+      name: 'Egzoszkielety Górnicze & Zautomatyzowane Klucze Tubingowe',
+      category: 'worker_safety',
+      tier: 1,
+      prerequisites: [],
+      costPLN: 2_100_000,
+      durationDays: 0.2,
+      progressDays: 0,
+      durationMinutes: 10,
+      progressMinutes: 0,
+      status: 'available',
+      description: 'Wspomaganie siłowe operatorów erektora pierścieni. Przyspiesza skręcanie segmentów betonowych i redukuje urazy załogi.',
+      benefitsSummary: '+20% tempo montażu pierścieni, -15% ryzyko przestojów',
+      effects: {
+        tbmSpeedMultiplier: 1.1,
+      },
+    },
+
+    // TIER 2 - Zaawansowane Systemy Inżynieryjne (18 - 45 minut)
     {
       id: 'tech_laser_guidance',
       name: 'Autonomiczne Laserowe Prowadzenie TBM (AI Gyro)',
@@ -214,10 +282,12 @@ export function createInitialTechTree(): TechUpgrade[] {
       tier: 2,
       prerequisites: ['tech_diamond_cutters'],
       costPLN: 5_200_000,
-      durationDays: 4,
+      durationDays: 0.5,
       progressDays: 0,
+      durationMinutes: 25,
+      progressMinutes: 0,
       status: 'locked',
-      description: 'System mikrometrycznego pozycjonowania tarczy sprzężony z żyroskopem kwantowym. Perfekcyjna trajektoria pod fundamentami ul. Zielonej.',
+      description: 'Mikrometryczne pozycjonowanie tarczy sprzężone z żyroskopem kwantowym. Perfekcyjna trajektoria pod fundamentami ul. Zielonej.',
       benefitsSummary: '+20% prędkość drążenia, -50% ryzyko uszkodzenia fundamentów',
       effects: {
         tbmSpeedMultiplier: 1.2,
@@ -226,18 +296,204 @@ export function createInitialTechTree(): TechUpgrade[] {
     },
     {
       id: 'tech_bentonite_recycling',
-      name: 'Stacja Odzysku Bentonitu & Ekologiczny Obieg Płuczki',
+      name: 'Stacja Wirówkowa Odzysku Bentonitu',
       category: 'tbm_mechanics',
       tier: 2,
-      prerequisites: ['tech_diamond_cutters'],
+      prerequisites: ['tech_polymer_foam'],
       costPLN: 4_100_000,
-      durationDays: 3,
+      durationDays: 0.4,
       progressDays: 0,
+      durationMinutes: 20,
+      progressMinutes: 0,
       status: 'locked',
       description: 'Wirówki odszlamiające oczyszczające bentonit z urobku i zawracające 85% cieczy wodorozcieńczalnej do komory skrawającej.',
       benefitsSummary: '-25% dobowe koszty operacyjne budowy (-45 tys. PLN/dzień)',
       effects: {
         dailyCostReductionPct: 25,
+      },
+    },
+    {
+      id: 'tech_high_pressure_grout',
+      name: 'Ciśnieniowa Iniekcja Spoiwa Zaobudowy',
+      category: 'tbm_mechanics',
+      tier: 2,
+      prerequisites: ['tech_diamond_cutters'],
+      costPLN: 4_800_000,
+      durationDays: 0.7,
+      progressDays: 0,
+      durationMinutes: 35,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Automatyczne wstrzykiwanie szybkowiążącego geopolimeru w pustkę pierścieniową natychmiast za ogonem tarczy TBM.',
+      benefitsSummary: '+30% stabilność tunelu, -60% ryzyko zapadlisk nad trasą',
+      effects: {
+        subsidenceRiskReductionPct: 60,
+      },
+    },
+    {
+      id: 'tech_lidar_satellite_sar',
+      name: 'Radarowa Interferometria Satelitarna InSAR',
+      category: 'geology_scanners',
+      tier: 2,
+      prerequisites: ['tech_georadar_3d'],
+      costPLN: 4_500_000,
+      durationDays: 0.6,
+      progressDays: 0,
+      durationMinutes: 30,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Milimetrowy monitoring satelitarny pionowych przemieszczeń kwartałów kamienic w Śródmieściu z odświeżaniem w czasie rzeczywistym.',
+      benefitsSummary: 'Wczesne ostrzeganie przed tąpnięciami, +15% zaufania lokatorów',
+      effects: {
+        subsidenceRiskReductionPct: 35,
+      },
+    },
+    {
+      id: 'tech_acoustic_facades',
+      name: 'Dźwiękochłonne Ekrany Modułowe Wentylatorni',
+      category: 'noise_acoustics',
+      tier: 2,
+      prerequisites: ['tech_noise_dampers'],
+      costPLN: 2_900_000,
+      durationDays: 0.35,
+      progressDays: 0,
+      durationMinutes: 18,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Mobilne kurtyny wygłuszające wentylatornie stacji Polesie i szyby technologiczne przy ul. Składowej.',
+      benefitsSummary: '-60% hałasu nocnego, +20% zadowolenia mieszkańców',
+      effects: {
+        noiseComplaintMitigationPct: 60,
+      },
+    },
+    {
+      id: 'tech_police_patrol_protocol',
+      name: 'Dynamiczny Protokół Posterunków Policji (WRD Łódź)',
+      category: 'traffic_its',
+      tier: 2,
+      prerequisites: ['tech_its_traffic'],
+      costPLN: 3_300_000,
+      durationDays: 0.45,
+      progressDays: 0,
+      durationMinutes: 22,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Porozumienie z Wydziałem Ruchu Drogowego Policji: stałe posterunki ręcznego kierowania ruchem na newralgicznych węzłach.',
+      benefitsSummary: 'Odblokowuje tryb "Posterunek Policji" (płynny ruch bez korków)',
+      effects: {
+        trafficFlowBonusPct: 30,
+      },
+    },
+    {
+      id: 'tech_underpinning_jet_grouting',
+      name: 'Głęboki Jet-Grouting Podwalin Kamienic',
+      category: 'geology_scanners',
+      tier: 2,
+      prerequisites: ['tech_georadar_3d'],
+      costPLN: 6_000_000,
+      durationDays: 0.9,
+      progressDays: 0,
+      durationMinutes: 45,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Formowanie podziemnych kolumn cementogruntowych pod zabytkami przy ul. 1 Maja i Zielonej. Całkowicie zabezpiecza osiadanie.',
+      benefitsSummary: '+40% odporność budynków na wibracje TBM',
+      effects: {
+        subsidenceRiskReductionPct: 40,
+      },
+    },
+    {
+      id: 'tech_automated_muck_conveyor',
+      name: 'Zamknięty Przenośnik Urobku z Separacją Reliktów',
+      category: 'worker_safety',
+      tier: 2,
+      prerequisites: ['tech_exoskeleton_crew'],
+      costPLN: 5_500_000,
+      durationDays: 0.8,
+      progressDays: 0,
+      durationMinutes: 40,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Hermetyczny taśmociąg transportujący urobek bezpośrednio na wagony kolejowe z automatycznym separatorem archeologicznym.',
+      benefitsSummary: '+15% tempo drążenia, +50% częstotliwość odkrywania kości i artefaktów',
+      effects: {
+        tbmSpeedMultiplier: 1.15,
+        dailyCostReductionPct: 15,
+      },
+    },
+    {
+      id: 'tech_smart_detour_telematics',
+      name: 'Aplikacja Nawigacyjna dla Łodzian z Omijaniem Placu',
+      category: 'traffic_its',
+      tier: 2,
+      prerequisites: ['tech_its_traffic'],
+      costPLN: 3_800_000,
+      durationDays: 0.55,
+      progressDays: 0,
+      durationMinutes: 28,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Dedykowana integracja z miejskimi mapami online, dynamicznie kierująca kierowców na trasy omijające wykopaliska.',
+      benefitsSummary: '+15% zaufanie kierowców, -30% straty czasu w korkach',
+      effects: {
+        trafficFlowBonusPct: 25,
+      },
+    },
+
+    // TIER 3 - Przełomowe Technologie Megaprojektu (60 - 180 minut)
+    {
+      id: 'tech_sonic_tomography',
+      name: 'Sejsmoakustyczna Tomografia Gruntów Głęboka',
+      category: 'geology_scanners',
+      tier: 3,
+      prerequisites: ['tech_lidar_satellite_sar'],
+      costPLN: 8_200_000,
+      durationDays: 1.5,
+      progressDays: 0,
+      durationMinutes: 75,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Najnowocześniejsze trójwymiarowe obrazowanie falowe warstw geologicznych. Wyklucza jakiekolwiek niespodzianki w Śródmieściu.',
+      benefitsSummary: 'Całkowite wyeliminowanie ryzyka awarii na uskokach wodnych',
+      effects: {
+        subsidenceRiskReductionPct: 60,
+      },
+    },
+    {
+      id: 'tech_ground_freezing',
+      name: 'Kriogeniczne Mrożenie Gruntu Ciekłym Azotem',
+      category: 'geology_scanners',
+      tier: 3,
+      prerequisites: ['tech_underpinning_jet_grouting'],
+      costPLN: 9_500_000,
+      durationDays: 1.8,
+      progressDays: 0,
+      durationMinutes: 90,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Zapewnia stabilność płynnych piasków kurzawkowych poprzez zamrożenie górotworu do -30°C przed czołem tarczy.',
+      benefitsSummary: 'Pozwala bezpiecznie drążyć w kurzawkach pod ul. Piotrkowską',
+      effects: {
+        subsidenceRiskReductionPct: 75,
+        tbmSpeedMultiplier: 1.15,
+      },
+    },
+    {
+      id: 'tech_disaster_contingency_insurance',
+      name: 'Polisa Ryzyka Budowlanego & Miejski Fundusz Awaryjny',
+      category: 'traffic_its',
+      tier: 3,
+      prerequisites: ['tech_police_patrol_protocol'],
+      costPLN: 10_000_000,
+      durationDays: 2.4,
+      progressDays: 0,
+      durationMinutes: 120,
+      progressMinutes: 0,
+      status: 'locked',
+      description: 'Międzynarodowe konsorcjum ubezpieczeniowe CAR/EAR. Pokrywa 80% strat finansowych w razie nieprzewidzianych katastrof drogowych i zapadlisk.',
+      benefitsSummary: '-80% kosztów ewentualnych katastrof drogowych, +20% zaufanie publiczne',
+      effects: {
+        catastropheRiskReductionPct: 80,
       },
     },
   ];
@@ -281,6 +537,71 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       budgetRewardPLN: 1_600_000,
       reputationBonusPct: 10,
       requiredDays: 2,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'help_wschodnia_cellar_pump',
+      title: 'Odpompowanie Podsiąków Wodnych z Piwnic ul. Wschodniej',
+      beneficiary: 'Wspólnota Mieszkaniowa ul. Wschodnia 28',
+      location: 'ul. Wschodnia 28 / Rewolucji',
+      category: 'utility_reroute',
+      description: 'Podbicie zwierciadła wód gruntowych zalało piwnice przedwojennych kamienic. Wysłanie motopomp szlamowych i osuszaczy kondensacyjnych.',
+      budgetRewardPLN: 1_850_000,
+      reputationBonusPct: 14,
+      requiredDays: 2,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'help_piotrkowska_facade_brace',
+      title: 'Montaż Ściągów Stalowych Wykuszu na Piotrkowskiej',
+      beneficiary: 'Zabytkowa Kamienica Pod Gutenbergiem',
+      location: 'ul. Piotrkowska 86',
+      category: 'heritage_cellar_salvage',
+      description: 'Zabezpieczenie dekoracyjnego wykuszu z piaskowca przed drganiami wywołanymi zbliżaniem się tarczy Katarzyna do przystanku Śródmieście.',
+      budgetRewardPLN: 2_900_000,
+      reputationBonusPct: 18,
+      requiredDays: 3,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'help_school_sound_damp',
+      title: 'Wygłuszenie Akustyczne Szkoły Podstawowej przy ul. Gdańskiej',
+      beneficiary: 'Uczniowie i Grono Pedagogiczne SP nr 26',
+      location: 'ul. Gdańska 35',
+      category: 'pedestrian_boardwalk',
+      description: 'Montaż dźwiękoszczelnych kurtyn na oknach klasowych od strony placu manewrowego tubingów, by dzieci mogły normalnie odbywać lekcje.',
+      budgetRewardPLN: 1_450_000,
+      reputationBonusPct: 16,
+      requiredDays: 2,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'help_gas_conduit_bypass',
+      title: 'Ekspresowy Bypass Gazociągu Średniego Ciśnienia',
+      beneficiary: 'Polska Spółka Gazownictwa & Mieszkańcy Polesia',
+      location: 'ul. Mielczarskiego / Karskiego',
+      category: 'utility_reroute',
+      description: 'Przełożenie 80-metrowego odcinka rury gazowej poza strefę bezpośredniego oddziaływania czoła tarczy Katarzyna.',
+      budgetRewardPLN: 3_200_000,
+      reputationBonusPct: 20,
+      requiredDays: 4,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'help_manufaktura_tram_track',
+      title: 'Wibroizolacja Torowiska Tramwajowego przy Manufakturze',
+      beneficiary: 'MPK Łódź & Tysiące Pasażerów Linii 11',
+      location: 'ul. Ogrodowa / Zachodnia',
+      category: 'debris_clearance',
+      description: 'Wymiana podkładów torowych na maty poliuretanowe tłumiące fale uderzeniowe tarczy Katarzyna przechodzącej pod skrzyżowaniem.',
+      budgetRewardPLN: 2_100_000,
+      reputationBonusPct: 15,
+      requiredDays: 3,
       progressDays: 0,
       status: 'available',
     },
@@ -428,6 +749,68 @@ export function createInitialSideJobs(): SideJob[] {
       progressDays: 0,
       status: 'available',
     },
+    {
+      id: 'archaeological_salvage_vault',
+      title: 'Eksploracja XIX-wiecznych Piwnic Składu Sukna',
+      client: 'Muzeum Miasta Łodzi & Uniwersytet Łódzki',
+      category: 'archaeological_salvage',
+      description: 'Bezpieczne odsłonięcie i inwentaryzacja zasypanych piwnic pofabrycznych w rejonie ul. Mielczarskiego przed wejściem tarczy.',
+      rewardPLN: 5_400_000,
+      costPLN: 900_000,
+      durationDays: 3,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'boulder_hydraulic_split',
+      title: 'Kruszenie Głazu Narzutowego w Komorze Koziny',
+      client: 'PKP Polskie Linie Kolejowe S.A.',
+      category: 'boulder_fracture',
+      description: 'Wykorzystanie klinów hydraulicznych do rozłupania 40-tonowego bloku granitu blokującego wlot komory rozjazdowej.',
+      rewardPLN: 4_200_000,
+      costPLN: 700_000,
+      durationDays: 2,
+      progressDays: 0,
+      status: 'available',
+      hazardReductionTarget: 'faustyna',
+    },
+    {
+      id: 'seismic_sensor_network',
+      title: 'Montaż Miejskiej Sieci Akcelerometrów na Polesiu',
+      client: 'Wydział Budownictwa Politechniki Łódzkiej',
+      category: 'georadar_scan',
+      description: 'Instalacja 12 bezprzewodowych sejsmometrów na zabytkowych fasadach w celu precyzyjnego pomiaru drgań górotworu.',
+      rewardPLN: 3_600_000,
+      costPLN: 450_000,
+      durationDays: 2,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'drainage_collector_diversion',
+      title: 'Odprowadzenie Wód Podziemnych Dawnej Rzeki Łódki',
+      client: 'Zakład Wodociągów i Kanalizacji (ZWiK Łódź)',
+      category: 'utility_conduit',
+      description: 'Wykonanie odwiertów drenażowych i montaż pomp głębinowych zabezpieczających wykop stacji Polesie przed zalaniem.',
+      rewardPLN: 7_500_000,
+      costPLN: 1_500_000,
+      durationDays: 4,
+      progressDays: 0,
+      status: 'available',
+    },
+    {
+      id: 'emergency_sinkhole_grouting',
+      title: 'Błyskawiczna Iniekcja Geopolimerowa pod Podbudową Drogi',
+      client: 'Zarząd Dróg i Transportu w Łodzi (ZDiT)',
+      category: 'historic_underpinning',
+      description: 'Wzmocnienie podłoża gruntowego pod skrzyżowaniem ul. Gdańskiej i Zielonej za pomocą rozprężnych żywic polimerowych.',
+      rewardPLN: 4_800_000,
+      costPLN: 800_000,
+      durationDays: 2,
+      progressDays: 0,
+      status: 'available',
+      hazardReductionTarget: 'traffic',
+    },
   ];
 }
 
@@ -534,6 +917,11 @@ export function createInitialGameState(): GameState {
     soilExtractedTons: 32_500,
     currentStratum: 'sandy_clay',
     stationPassed: ['Komora Startowa Odolanowska'],
+    foamInjectionActive: false,
+    foamRateLitersMin: 0,
+    groutPressureBar: 3.2,
+    hyperbaricMode: false,
+    torqueMode: 'cruise',
   };
 
   const faustyna: TBMState = {
@@ -555,6 +943,11 @@ export function createInitialGameState(): GameState {
     soilExtractedTons: 22_000,
     currentStratum: 'glacial_gravel',
     stationPassed: ['Komora Długosza'],
+    foamInjectionActive: false,
+    foamRateLitersMin: 0,
+    groutPressureBar: 3.0,
+    hyperbaricMode: false,
+    torqueMode: 'cruise',
   };
 
   return {
@@ -562,6 +955,7 @@ export function createInitialGameState(): GameState {
     day: 1,
     maxDays: MAX_DAYS,
     speed: 1,
+    gameTimeMinutes: 0,
     budgetPLN: INITIAL_BUDGET_PLN,
     dailyOperatingCostPLN: 185_000,
     publicTrustPercent: 82,
@@ -577,6 +971,10 @@ export function createInitialGameState(): GameState {
     sideJobs: createInitialSideJobs(),
     techTree: createInitialTechTree(),
     activeEvent: null,
+    deferredEvents: [],
+    isPlanningMode: false,
+    transitionSecondsRemaining: 0,
+    roadCatastropheOccurred: false,
     milestones: createInitialMilestones(),
     logs: [
       {
@@ -773,6 +1171,14 @@ export function updateTBM(
     }
   }
 
+  // Tail Void Grouting Pressure balance behind rings
+  if (tbm.groutPressureBar >= 2.8 && tbm.groutPressureBar <= 3.8) {
+    integrityDelta += 0.08 * dtDays; // Optimal grouting stabilizes soil under tenements
+  } else if (tbm.groutPressureBar < 2.0) {
+    integrityDelta -= 0.35 * dtDays; // Inadequate grouting causes void collapse and ground subsidence
+    logs.push(`⚠️ ${tbm.name}: Zbyt małe ciśnienie iniekcji spoiwa za obudową (${tbm.groutPressureBar.toFixed(1)} bar)! Pustki za pierścieniami wywołują osiadanie!`);
+  }
+
   // Cutter disc wear calculation
   let stratumHardness = 1.0;
   if (tbm.currentStratum === 'boulder_cluster') stratumHardness = 2.8;
@@ -783,6 +1189,18 @@ export function updateTBM(
   if (bonuses.cutterWearReductionPct > 0) {
     wearRate *= (100 - bonuses.cutterWearReductionPct) / 100;
   }
+
+  // Foam conditioning benefit
+  if (tbm.foamInjectionActive && tbm.foamRateLitersMin > 0) {
+    const foamDiscount = Math.min(0.35, (tbm.foamRateLitersMin / 120) * 0.35);
+    wearRate *= (1 - foamDiscount);
+  }
+
+  // Torque mode adjustment
+  if (tbm.torqueMode === 'high_torque' && (tbm.currentStratum === 'boulder_cluster' || tbm.currentStratum === 'glacial_gravel')) {
+    wearRate *= 0.65; // High torque mode fractures boulders with less disc grinding
+  }
+
   wearDelta = wearRate;
   const newWear = Math.min(100, tbm.cutterWearPercent + wearRate);
 
@@ -790,7 +1208,10 @@ export function updateTBM(
     logs.push(`🚨 ALARM: Dyski tnące ${tbm.name} są zużyte w ${Math.round(newWear)}%! Natychmiast zaplanuj przestój konserwacyjny!`);
   }
 
-  const baseMetersPerDay = tbm.id === 'katarzyna' ? 14 : 18;
+  let baseMetersPerDay = tbm.id === 'katarzyna' ? 14 : 18;
+  if (tbm.torqueMode === 'high_torque') baseMetersPerDay *= 0.9;
+  if (tbm.foamInjectionActive && tbm.foamRateLitersMin > 30) baseMetersPerDay *= 1.08;
+
   const distanceAdvance =
     (tbm.thrustPressureBar / 35) *
     (tbm.rpm / 2.5) *
@@ -847,12 +1268,15 @@ export function calculateTrafficImpact(
   const updatedStreets = streets.map((street) => {
     let baseCongestion = 30;
     let satisfaction = 85;
+    let collapseRisk = 5;
 
     if (street.id === 'zielona_zachodnia' && tbmKatarzynaMeters > 1400 && tbmKatarzynaMeters < 2100) {
       baseCongestion += 25;
+      collapseRisk += 30;
     }
     if (street.id === 'ogrodowa_karskiego' && tbmKatarzynaMeters > 500 && tbmKatarzynaMeters < 1100) {
       baseCongestion += 20;
+      collapseRisk += 20;
     }
 
     if (street.mode === 'normal') {
@@ -867,17 +1291,26 @@ export function calculateTrafficImpact(
     } else if (street.mode === 'full_detour') {
       baseCongestion -= 18;
       satisfaction = 58;
+      collapseRisk = 0; // Road fully closed, zero traffic hazard
     } else if (street.mode === 'logistics_priority') {
       baseCongestion += 15;
       satisfaction = 70;
+    } else if (street.mode === 'police_patrol_detour') {
+      baseCongestion = Math.max(8, baseCongestion - 20);
+      satisfaction = 88;
+      collapseRisk = Math.round(collapseRisk * 0.5);
+    } else if (street.mode === 'risky_open_corridor') {
+      baseCongestion = Math.max(10, baseCongestion - 10);
+      satisfaction = 100; // Citizens thrilled about no road closure
+      collapseRisk += 45; // High risk of heavy vehicles triggering a sinkhole over settling soil!
     }
 
     if (trafficBonusPct > 0) {
-      baseCongestion = Math.max(10, baseCongestion - trafficBonusPct * 0.5);
+      baseCongestion = Math.max(8, baseCongestion - trafficBonusPct * 0.5);
       satisfaction = Math.min(100, satisfaction + 5);
     }
 
-    const finalCongestion = Math.max(10, Math.min(95, baseCongestion));
+    const finalCongestion = Math.max(8, Math.min(95, baseCongestion));
     const flow = 100 - finalCongestion;
     totalFlow += flow;
 
@@ -885,6 +1318,7 @@ export function calculateTrafficImpact(
       ...street,
       congestionPercent: Math.round(finalCongestion),
       commuterSatisfaction: Math.round(satisfaction),
+      collapseRiskPercent: Math.min(95, collapseRisk),
     };
   });
 
@@ -1104,27 +1538,40 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     if (newLogs.length > 50) newLogs.pop();
   };
 
+  const dtGameMinutes = (dtDays / 0.04) * 0.15;
+  const nextGameTimeMinutes = (state.gameTimeMinutes || 0) + dtGameMinutes;
+
+  // 1-minute Transition time countdown if coming from planning mode
+  let newTransitionSeconds = state.transitionSecondsRemaining || 0;
+  if (newTransitionSeconds > 0) {
+    newTransitionSeconds = Math.max(0, newTransitionSeconds - (dtGameMinutes * 60));
+  }
+
   const techBonuses = getTechBonuses(state.techTree, state.activeAnthropologicalBuffs);
 
-  // 1. Advance Tech Tree research
+  // 1. Advance Tech Tree research (Scaled to minutes)
   const updatedTechTree = state.techTree.map((tech) => {
     if (tech.status !== 'researching') return tech;
-    const newProgress = tech.progressDays + dtDays;
-    if (newProgress >= tech.durationDays) {
+    const newProgressMin = (tech.progressMinutes || 0) + dtGameMinutes;
+    const isCompleted = newProgressMin >= tech.durationMinutes;
+
+    if (isCompleted) {
       addLog(`🔬 ODKRYCIE B+R: Ukończono badania nad technologią "${tech.name}"! Korzyści: ${tech.benefitsSummary}.`, 'success');
       return {
         ...tech,
+        progressMinutes: tech.durationMinutes,
         progressDays: tech.durationDays,
         status: 'completed' as const,
       };
     }
     return {
       ...tech,
-      progressDays: Number(newProgress.toFixed(1)),
+      progressMinutes: Number(newProgressMin.toFixed(2)),
+      progressDays: Number((tech.progressDays + dtDays).toFixed(2)),
     };
   });
 
-  // Unlock tier 2
+  // Unlock higher tiers
   const fullyUnlockedTechTree = updatedTechTree.map((tech) => {
     if (tech.status === 'locked') {
       const allPrereqsMet = tech.prerequisites.every((reqId) =>
@@ -1136,6 +1583,28 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
       }
     }
     return tech;
+  });
+
+  // 1.5. Progress Deferred Events (10-minute game-time limit, +10% penalty per minute deferred)
+  let forcedEventFromDeferred: DynamicEvent | null = null;
+  const updatedDeferredEvents: typeof state.deferredEvents = [];
+
+  state.deferredEvents.forEach((item) => {
+    const nextLeft = item.deferredMinutesLeft - dtGameMinutes;
+    const nextDeferred = item.minutesDeferred + dtGameMinutes;
+
+    if (nextLeft <= 0) {
+      addLog(`🚨 ALARM: Czas na odłożony incydent "${item.event.title}" upłynął (10 min zwłoki)! Kary osiągnęły maksimum (+100%)!`, 'danger');
+      if (!forcedEventFromDeferred) {
+        forcedEventFromDeferred = item.event;
+      }
+    } else {
+      updatedDeferredEvents.push({
+        ...item,
+        deferredMinutesLeft: Number(nextLeft.toFixed(2)),
+        minutesDeferred: Number(nextDeferred.toFixed(2)),
+      });
+    }
   });
 
   // 2. Advance TBMs & Bones
@@ -1164,6 +1633,58 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     katarzynaResult.nextTBM.currentDistanceMeters,
     techBonuses.trafficBonusPct
   );
+
+  // Check for road catastrophe on risky open corridors
+  let roadCatastropheOccurred = state.roadCatastropheOccurred || false;
+  let catastropheEvent: DynamicEvent | null = null;
+  if (!roadCatastropheOccurred && !forcedEventFromDeferred && !state.activeEvent) {
+    const riskyCorridor = updatedStreets.find(s => s.mode === 'risky_open_corridor' && (s.collapseRiskPercent || 0) > 40);
+    if (riskyCorridor && Math.random() < 0.08 * dtDays) {
+      roadCatastropheOccurred = true;
+      catastropheEvent = {
+        id: `catastrophe_sinkhole_${Date.now()}`,
+        title: `Zapadlisko Drogowe & Zawał Podbudowy: ${riskyCorridor.name}`,
+        category: 'external_factor',
+        location: `${riskyCorridor.name} (Strefa Drążenia TBM)`,
+        description: `Decyzja o specjalnym niezablokowaniu ulicy i utrzymaniu ciężkiego ruchu nad drążonym tunelem doprowadziła do osunięcia się nawodnionej podbudowy! W jezdni powstał 4-metrowy krater, a ruch miejski został całkowicie sparaliżowany!`,
+        urgencyDaysLeft: 2,
+        resolved: false,
+        choices: [
+          {
+            label: 'Ekspresowa Iniekcja Żywic Geopolimerowych i Płyty Stalowe',
+            description: 'Błyskawiczne utwardzenie gruntu i ułożenie ciężkich płyt stalowych nad lejem.',
+            costPLN: 1_200_000,
+            delayDays: 1,
+            publicTrustChange: -5,
+            structuralIntegrityChange: +4,
+            cutterWearChange: 0,
+            logFeedback: 'Zapadlisko ustabilizowano geopolimerem w 24 godziny.',
+          },
+          {
+            label: 'Uruchomienie Polisy Ubezpieczeniowej Ryzyka Budowlanego (CAR/EAR)',
+            description: 'Pokrycie kosztów likwidacji szkody z funduszu ubezpieczeniowego megaprojektu.',
+            costPLN: 250_000,
+            delayDays: 1,
+            publicTrustChange: +5,
+            structuralIntegrityChange: +2,
+            cutterWearChange: 0,
+            logFeedback: 'Ubezpieczyciel wypłacił odszkodowanie i sfinansował naprawę drogi.',
+          },
+          {
+            label: 'Zamknięcie Odcinka i Przekierowanie na Objazdy MPK',
+            description: 'Oficjalne przyznanie się do błędu i wprowadzenie pełnego objazdu.',
+            costPLN: 400_000,
+            delayDays: 2,
+            publicTrustChange: -18,
+            structuralIntegrityChange: 0,
+            cutterWearChange: 0,
+            logFeedback: 'Decyzja wywołała oburzenie mieszkańców i wielogodzinne korki w centrum.',
+          },
+        ],
+      };
+      addLog(`🚨 KATASTROFA DROGOWA: Zapadlisko jezdni na ${riskyCorridor.name} w wyniku niezablokowania drogi!`, 'danger');
+    }
+  }
 
   // Operating costs with tech discount
   const baseDetourCosts = updatedStreets.reduce((sum, s) => sum + (s.mode !== 'normal' ? s.detourCostPerDay : 0), 0);
@@ -1265,7 +1786,7 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
   newBudget += totalMilestoneRewards;
 
   // 8. Dynamic Event Trigger
-  let currentEvent = state.activeEvent;
+  let currentEvent = forcedEventFromDeferred || catastropheEvent || state.activeEvent;
   if (!currentEvent && Math.floor(nextDay) > Math.floor(state.day)) {
     const faustynaDist = faustynaResult.nextTBM.currentDistanceMeters;
     const katarzynaDist = katarzynaResult.nextTBM.currentDistanceMeters;
@@ -1341,6 +1862,10 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     sideJobs: updatedSideJobs,
     techTree: fullyUnlockedTechTree,
     activeEvent: currentEvent,
+    deferredEvents: updatedDeferredEvents,
+    gameTimeMinutes: nextGameTimeMinutes,
+    transitionSecondsRemaining: newTransitionSeconds,
+    roadCatastropheOccurred,
     milestones: updatedMilestones,
     logs: newLogs,
     totalSideIncomePLN: state.totalSideIncomePLN + sideIncomeThisTick + helpRewardIncome,
@@ -1515,14 +2040,72 @@ export function startCitizenHelpJobContract(state: GameState, helpJobId: string)
   };
 }
 
-export function resolveDynamicEvent(state: GameState, choiceIndex: number): GameState {
+export function deferActiveEvent(state: GameState): GameState {
   if (!state.activeEvent) return state;
 
-  const event = state.activeEvent;
+  const eventToDefer = state.activeEvent;
+  const newDeferred: typeof state.deferredEvents[number] = {
+    event: eventToDefer,
+    deferredMinutesLeft: 10.0, // Max 10 minutes game-time
+    minutesDeferred: 0,
+  };
+
+  const newLogs = [
+    {
+      id: `log_defer_${Date.now()}`,
+      day: Math.floor(state.day),
+      text: `⏳ Odłożono incydent "${eventToDefer.title}" (Maksymalnie 10 minut czasu gry. Każda kolejna minuta powiększy straty i koszty o +10%!).`,
+      type: 'warning' as const,
+      timestamp: 'Teraz',
+    },
+    ...state.logs,
+  ];
+
+  return {
+    ...state,
+    activeEvent: null,
+    deferredEvents: [...state.deferredEvents, newDeferred],
+    logs: newLogs.slice(0, 50),
+  };
+}
+
+export function resolveDynamicEvent(state: GameState, choiceIndex: number, eventIdOrIndex?: string | number): GameState {
+  let event: DynamicEvent | null = null;
+  let deferredMinutes = 0;
+  let remainingDeferred = state.deferredEvents;
+
+  if (typeof eventIdOrIndex === 'number') {
+    if (eventIdOrIndex >= 0 && eventIdOrIndex < state.deferredEvents.length) {
+      event = state.deferredEvents[eventIdOrIndex].event;
+      deferredMinutes = state.deferredEvents[eventIdOrIndex].minutesDeferred;
+      remainingDeferred = state.deferredEvents.filter((_, idx) => idx !== eventIdOrIndex);
+    }
+  } else if (typeof eventIdOrIndex === 'string') {
+    const foundIdx = state.deferredEvents.findIndex((d) => d.event.id === eventIdOrIndex);
+    if (foundIdx !== -1) {
+      event = state.deferredEvents[foundIdx].event;
+      deferredMinutes = state.deferredEvents[foundIdx].minutesDeferred;
+      remainingDeferred = state.deferredEvents.filter((_, idx) => idx !== foundIdx);
+    }
+  }
+
+  if (!event) {
+    event = state.activeEvent;
+  }
+
+  if (!event) return state;
+
   const choice = event.choices[choiceIndex];
   if (!choice) return state;
 
-  if (state.budgetPLN < choice.costPLN) {
+  // Each minute deferred worsens negative impacts by +10%, but does NOT increase positive rewards!
+  const penaltyMultiplier = 1 + 0.10 * Math.min(10, Math.floor(deferredMinutes));
+  const finalCost = Math.round(choice.costPLN * penaltyMultiplier);
+  const finalTrustChange = choice.publicTrustChange < 0 ? Math.round(choice.publicTrustChange * penaltyMultiplier) : choice.publicTrustChange;
+  const finalIntegrityChange = choice.structuralIntegrityChange < 0 ? Math.round(choice.structuralIntegrityChange * penaltyMultiplier) : choice.structuralIntegrityChange;
+  const finalCutterWearChange = choice.cutterWearChange > 0 ? Number((choice.cutterWearChange * penaltyMultiplier).toFixed(1)) : choice.cutterWearChange;
+
+  if (state.budgetPLN < finalCost) {
     return state;
   }
 
@@ -1531,21 +2114,23 @@ export function resolveDynamicEvent(state: GameState, choiceIndex: number): Game
     zubardzCount += 1;
   }
 
-  const newBudget = state.budgetPLN - choice.costPLN + (choice.goldFoundPLN || 0);
+  const newBudget = state.budgetPLN - finalCost + (choice.goldFoundPLN || 0);
   const newDay = state.day + choice.delayDays;
-  const newTrust = Math.max(0, Math.min(100, state.publicTrustPercent + choice.publicTrustChange));
-  const newIntegrity = Math.max(0, Math.min(100, state.structuralIntegrityPercent + choice.structuralIntegrityChange));
+  const newTrust = Math.max(0, Math.min(100, state.publicTrustPercent + finalTrustChange));
+  const newIntegrity = Math.max(0, Math.min(100, state.structuralIntegrityPercent + finalIntegrityChange));
 
-  const newKatarzynaWear = Math.min(100, state.tbmKatarzyna.cutterWearPercent + choice.cutterWearChange);
+  const newKatarzynaWear = Math.min(100, state.tbmKatarzyna.cutterWearPercent + finalCutterWearChange);
   const newBones = state.historicalBonesCollected + (choice.bonesFound || 0);
   const newGoldDiscovered = state.historicalGoldDiscoveredPLN + (choice.goldFoundPLN || 0);
+
+  const delayPenaltyNote = deferredMinutes >= 1 ? ` (Uwzględniono karę za zwłokę: +${Math.round((penaltyMultiplier - 1) * 100)}%)` : '';
 
   const newLogs = [
     {
       id: `log_evt_res_${Date.now()}`,
       day: Math.floor(state.day),
-      text: `⚡ Rozwiązano wydarzenie "${event.title}": ${choice.label}. ${choice.logFeedback}`,
-      type: choice.publicTrustChange >= 0 ? ('success' as const) : ('warning' as const),
+      text: `⚡ Rozwiązano wydarzenie "${event.title}": ${choice.label}.${delayPenaltyNote} ${choice.logFeedback}`,
+      type: finalTrustChange >= 0 ? ('success' as const) : ('warning' as const),
       timestamp: 'Teraz',
     },
     ...state.logs,
@@ -1561,7 +2146,8 @@ export function resolveDynamicEvent(state: GameState, choiceIndex: number): Game
       ...state.tbmKatarzyna,
       cutterWearPercent: Number(newKatarzynaWear.toFixed(1)),
     },
-    activeEvent: null,
+    activeEvent: state.activeEvent?.id === event.id ? null : state.activeEvent,
+    deferredEvents: remainingDeferred,
     zubardzRatEventCount: zubardzCount,
     historicalBonesCollected: newBones,
     historicalGoldDiscoveredPLN: newGoldDiscovered,
@@ -1569,10 +2155,37 @@ export function resolveDynamicEvent(state: GameState, choiceIndex: number): Game
   };
 }
 
+export function setPlanningMode(state: GameState, isPlanning: boolean): GameState {
+  return {
+    ...state,
+    isPlanningMode: isPlanning,
+  };
+}
+
+export function resumeFromPlanning(state: GameState): GameState {
+  return {
+    ...state,
+    status: 'playing',
+    speed: 1,
+    isPlanningMode: false,
+    transitionSecondsRemaining: 60, // 1-minute settings transition countdown
+    logs: [
+      {
+        id: `log_resume_${Date.now()}`,
+        day: Math.floor(state.day),
+        text: '⚙️ Rozpoczęto 1-minutowy okres przejścia ustawień: adaptacja ciśnień hydraulicznych, przesterowanie ruchu i uruchomienie maszyn.',
+        type: 'info' as const,
+        timestamp: 'Teraz',
+      },
+      ...state.logs,
+    ].slice(0, 50),
+  };
+}
+
 export function setTBMControl(
   state: GameState,
   tbmId: 'katarzyna' | 'faustyna',
-  updates: Partial<Pick<TBMState, 'rpm' | 'thrustPressureBar' | 'slurryPressureBar' | 'status'>>
+  updates: Partial<Pick<TBMState, 'rpm' | 'thrustPressureBar' | 'slurryPressureBar' | 'status' | 'foamInjectionActive' | 'foamRateLitersMin' | 'groutPressureBar' | 'hyperbaricMode' | 'torqueMode'>>
 ): GameState {
   const targetKey = tbmId === 'katarzyna' ? 'tbmKatarzyna' : 'tbmFaustyna';
   const current = state[targetKey];
@@ -1581,7 +2194,7 @@ export function setTBMControl(
     ...updates,
   };
 
-  const logMessage = `${current.name}: Zmiana parametrów (Obroty: ${updated.rpm.toFixed(1)} RPM, Nacisk: ${updated.thrustPressureBar} bar, Płuczka: ${updated.slurryPressureBar.toFixed(1)} bar).`;
+  const logMessage = `${current.name}: Zmiana parametrów sterowniczych (Obroty: ${updated.rpm.toFixed(1)} RPM, Nacisk: ${updated.thrustPressureBar} bar, Płuczka: ${updated.slurryPressureBar.toFixed(1)} bar, Piana: ${updated.foamInjectionActive ? `${updated.foamRateLitersMin} L/min` : 'Wył.'}, Iniekcja spoiwa: ${updated.groutPressureBar.toFixed(1)} bar).`;
 
   const newLogs = [
     {
@@ -1653,6 +2266,8 @@ export function setStreetTrafficMode(
     tram_bypass_zlines: 'Autobusy Zastępcze Z-Linie',
     full_detour: 'Pełny Objazd',
     logistics_priority: 'Zielona Fala dla Tubingów TBM',
+    police_patrol_detour: 'Patrol Policji i Objazd Dynamiczny',
+    risky_open_corridor: 'Przejazd na Własne Ryzyko (Bez Blokady)',
   };
 
   const updatedStreets = state.streets.map((s) => (s.id === streetId ? { ...s, mode } : s));

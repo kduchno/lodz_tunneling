@@ -23,6 +23,9 @@ import {
   reinforceBuildingUnderpinning,
   chooseAnthropologicalBuff,
   generateRandomEvent,
+  deferActiveEvent,
+  resumeFromPlanning,
+  setPlanningMode,
 } from './simulation';
 
 test('createInitialGameState initializes historic buildings, bone counter and metrics', () => {
@@ -142,3 +145,79 @@ test('resolveDynamicEvent handles gold discovery adding funds and bones', () => 
   assert.equal(nextState.historicalBonesCollected, initialBones + 4);
   assert.equal(nextState.historicalGoldDiscoveredPLN, 14_000_000);
 });
+
+test('tech tree contains 20 technologies scaled to minutes', () => {
+  const state = createInitialGameState();
+  assert.equal(state.techTree.length, 20);
+  assert.ok(state.techTree.every((t) => t.durationMinutes > 0 && t.durationMinutes <= 180));
+  assert.ok(state.techTree.some((t) => t.id === 'tech_polymer_foam'));
+  assert.ok(state.techTree.some((t) => t.id === 'tech_police_patrol_protocol'));
+  assert.ok(state.techTree.some((t) => t.id === 'tech_disaster_contingency_insurance'));
+});
+
+test('deferActiveEvent moves event to deferredEvents queue with 10 min limit', () => {
+  let state = createInitialGameState();
+  state.activeEvent = {
+    id: 'test_event',
+    title: 'Wibracje w Piwnicy',
+    category: 'geological_surprise',
+    location: 'Zielona',
+    description: 'Opis',
+    urgencyDaysLeft: 2,
+    resolved: false,
+    choices: [
+      {
+        label: 'Działanie',
+        description: 'Opis',
+        costPLN: 100_000,
+        delayDays: 0,
+        publicTrustChange: -5,
+        structuralIntegrityChange: -2,
+        cutterWearChange: 5,
+        logFeedback: 'Done',
+      },
+    ],
+  };
+
+  const deferredState = deferActiveEvent(state);
+  assert.equal(deferredState.activeEvent, null);
+  assert.equal(deferredState.deferredEvents.length, 1);
+  assert.equal(deferredState.deferredEvents[0].deferredMinutesLeft, 10);
+  assert.equal(deferredState.deferredEvents[0].minutesDeferred, 0);
+
+  // Simulate 3 minutes deferred: penalty should be +30% on negatives
+  deferredState.deferredEvents[0].minutesDeferred = 3.2; // 3 full minutes
+  const resolvedState = resolveDynamicEvent(deferredState, 0, 'test_event');
+  assert.equal(resolvedState.deferredEvents.length, 0);
+  // Cost was 100k, +30% penalty = 130k
+  assert.equal(resolvedState.budgetPLN, deferredState.budgetPLN - 130_000);
+  // Trust penalty was -5, +30% = -6.5 -> Math.round(-6.5) = -6 -> 82 - 6 = 76
+  assert.equal(resolvedState.publicTrustPercent, deferredState.publicTrustPercent - 6);
+});
+
+test('resumeFromPlanning activates 1-minute settings transition countdown', () => {
+  let state = createInitialGameState();
+  state.status = 'paused';
+  state.isPlanningMode = true;
+
+  const resumed = resumeFromPlanning(state);
+  assert.equal(resumed.status, 'playing');
+  assert.equal(resumed.isPlanningMode, false);
+  assert.equal(resumed.transitionSecondsRemaining, 60);
+});
+
+test('setTBMControl supports foam conditioning and grout pressure', () => {
+  let state = createInitialGameState();
+  const updated = setTBMControl(state, 'katarzyna', {
+    foamInjectionActive: true,
+    foamRateLitersMin: 80,
+    groutPressureBar: 3.5,
+    torqueMode: 'high_torque',
+  });
+
+  assert.equal(updated.tbmKatarzyna.foamInjectionActive, true);
+  assert.equal(updated.tbmKatarzyna.foamRateLitersMin, 80);
+  assert.equal(updated.tbmKatarzyna.groutPressureBar, 3.5);
+  assert.equal(updated.tbmKatarzyna.torqueMode, 'high_torque');
+});
+

@@ -14,6 +14,9 @@ import {
   Ban,
   ArrowRightLeft,
   Navigation,
+  ShieldAlert,
+  Flame,
+  Siren,
 } from 'lucide-react';
 import { sound } from '../game/audio';
 
@@ -43,6 +46,18 @@ export const TrafficDetourPanel: React.FC<TrafficDetourPanelProps> = ({
       desc: 'Pełna przepustowość aut i tramwajów MPK. Brak dodatkowych kosztów.',
     },
     {
+      mode: 'police_patrol_detour',
+      label: 'Patrol Policji & Objazd',
+      icon: <Siren className="w-3.5 h-3.5 text-blue-400" />,
+      desc: 'Radiowozy KMP Łódź kierują ruchem ręcznie. Płynność +20%, brak zatorów.',
+    },
+    {
+      mode: 'risky_open_corridor',
+      label: 'Przejazd na Własne Ryzyko',
+      icon: <ShieldAlert className="w-3.5 h-3.5 text-rose-500 animate-pulse" />,
+      desc: 'Celowe niezablokowanie drogi! Zadowolenie 100%, ale wysokie ryzyko katastrofy / tąpnięcia jezdni.',
+    },
+    {
       mode: 'lane_reduction',
       label: 'Zwężenie',
       icon: <ArrowRightLeft className="w-3.5 h-3.5" />,
@@ -64,7 +79,7 @@ export const TrafficDetourPanel: React.FC<TrafficDetourPanelProps> = ({
       mode: 'logistics_priority',
       label: 'Korytarz Tubingów',
       icon: <Truck className="w-3.5 h-3.5 text-emerald-400" />,
-      desc: 'Zielona fala dla 10-tonowych naczep z segmentami obudowy tunelu.',
+      desc: 'Zielona fala dla naczep z 10-tonowymi segmentami obudowy tunelu.',
     },
   ];
 
@@ -83,10 +98,10 @@ export const TrafficDetourPanel: React.FC<TrafficDetourPanelProps> = ({
           </div>
           <div>
             <h2 className="font-tech font-bold text-base text-neutral-100">
-              Integracja Ruchu Miejskiego & Organizacja Objazdów
+              Integracja Ruchu Miejskiego, Objazdy & Patrole Policji
             </h2>
             <p className="text-xs text-neutral-400 font-mono">
-              Zarządzanie newralgicznymi arteriami Łodzi nad trasą tarcz TBM Katarzyna i Faustyna
+              Zarządzanie newralgicznymi arteriami Łodzi nad przodkiem tarcz Katarzyna i Faustyna
             </p>
           </div>
         </div>
@@ -115,12 +130,18 @@ export const TrafficDetourPanel: React.FC<TrafficDetourPanelProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {streets.map((street) => {
           const isHighlighted = selectedStreetId === street.id;
+          const isRiskyOpen = street.mode === 'risky_open_corridor';
+          const isPolicePatrol = street.mode === 'police_patrol_detour';
 
           return (
             <div
               key={street.id}
               className={`bg-neutral-950 rounded-lg p-3.5 border transition-all ${
-                isHighlighted
+                isRiskyOpen
+                  ? 'border-rose-500/80 bg-rose-950/20 ring-1 ring-rose-500/50'
+                  : isPolicePatrol
+                  ? 'border-blue-500/80 bg-blue-950/20 ring-1 ring-blue-500/40'
+                  : isHighlighted
                   ? 'border-amber-500 ring-1 ring-amber-500/40 bg-neutral-950'
                   : 'border-neutral-800 hover:border-neutral-700'
               }`}
@@ -155,73 +176,125 @@ export const TrafficDetourPanel: React.FC<TrafficDetourPanelProps> = ({
                 </div>
               </div>
 
+              {/* Risky Open Warning Banner */}
+              {isRiskyOpen && (
+                <div className="mb-3 p-2 rounded-lg bg-rose-950/60 border border-rose-500/60 flex items-center justify-between text-xs font-mono text-rose-300">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
+                    Brak blokady! Ryzyko katastrofy drogowej: {street.collapseRiskPercent || 35}% na dobę
+                  </span>
+                  <span className="text-[10px] text-neutral-300">Zadowolenie aut: 100%</span>
+                </div>
+              )}
+
+              {/* Police Patrol Banner */}
+              {isPolicePatrol && (
+                <div className="mb-3 p-2 rounded-lg bg-blue-950/60 border border-blue-500/60 flex items-center justify-between text-xs font-mono text-blue-300">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <Siren className="w-4 h-4 text-blue-400" />
+                    Patrol Policji KMP Łódź kieruje objazdem manualnie
+                  </span>
+                  <span className="text-[10px] text-blue-200">Korki zredukowane</span>
+                </div>
+              )}
+
               {/* Corridor Telemetry Bars */}
               <div className="grid grid-cols-2 gap-3 mb-3 text-xs font-mono">
                 <div>
                   <div className="flex justify-between text-[11px] text-neutral-400 mb-1">
-                    <span>Zatłoczenie Jezdni:</span>
+                    <span>Kongestia (Korki):</span>
                     <span
                       className={`font-bold ${
-                        street.congestionPercent > 65
+                        street.congestionPercent > 70
                           ? 'text-rose-400'
                           : street.congestionPercent > 40
                           ? 'text-amber-400'
                           : 'text-emerald-400'
                       }`}
                     >
-                      {street.congestionPercent}%
+                      {Math.round(street.congestionPercent)}%
                     </span>
                   </div>
                   <div className="w-full bg-neutral-800 h-1.5 rounded-full overflow-hidden">
                     <div
-                      className={`h-full transition-all ${
-                        street.congestionPercent > 65
+                      className={`h-full ${
+                        street.congestionPercent > 70
                           ? 'bg-rose-500'
                           : street.congestionPercent > 40
                           ? 'bg-amber-500'
                           : 'bg-emerald-500'
                       }`}
-                      style={{ width: `${street.congestionPercent}%` }}
+                      style={{ width: `${Math.min(100, street.congestionPercent)}%` }}
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[11px] text-neutral-400 mb-1">
-                    <span>Zadowolenie Pasażerów:</span>
-                    <span className="font-bold text-neutral-200">{street.commuterSatisfaction}%</span>
+                    <span>Zadowolenie Kierowców:</span>
+                    <span
+                      className={`font-bold ${
+                        street.commuterSatisfaction > 60
+                          ? 'text-emerald-400'
+                          : street.commuterSatisfaction > 35
+                          ? 'text-amber-400'
+                          : 'text-rose-400'
+                      }`}
+                    >
+                      {Math.round(street.commuterSatisfaction)}%
+                    </span>
                   </div>
                   <div className="w-full bg-neutral-800 h-1.5 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-cyan-500 transition-all"
-                      style={{ width: `${street.commuterSatisfaction}%` }}
+                      className={`h-full ${
+                        street.commuterSatisfaction > 60
+                          ? 'bg-emerald-500'
+                          : street.commuterSatisfaction > 35
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500'
+                      }`}
+                      style={{ width: `${Math.min(100, street.commuterSatisfaction)}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Mode Selectors */}
-              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-neutral-900">
-                {modeOptions.map((opt) => {
-                  const isActive = street.mode === opt.mode;
+              {/* Mode Selection Buttons */}
+              <div className="border-t border-neutral-900 pt-2.5">
+                <span className="text-[10px] text-neutral-500 uppercase font-mono block mb-1.5">
+                  Tryb Organizacji Ruchu:
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {modeOptions.map((opt) => {
+                    const isSelected = street.mode === opt.mode;
 
-                  return (
-                    <button
-                      key={opt.mode}
-                      type="button"
-                      title={opt.desc}
-                      onClick={() => handleModeChange(street.id, opt.mode)}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-mono font-medium transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-amber-500 text-neutral-950 font-bold shadow'
-                          : 'bg-neutral-900 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 border border-neutral-800'
-                      }`}
-                    >
-                      {opt.icon}
-                      <span>{opt.label}</span>
-                    </button>
-                  );
-                })}
+                    return (
+                      <button
+                        key={opt.mode}
+                        type="button"
+                        onClick={() => handleModeChange(street.id, opt.mode)}
+                        title={opt.desc}
+                        className={`p-2 rounded border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                          isSelected
+                            ? opt.mode === 'risky_open_corridor'
+                              ? 'bg-rose-500/20 border-rose-500 text-rose-300 font-bold shadow'
+                              : opt.mode === 'police_patrol_detour'
+                              ? 'bg-blue-500/20 border-blue-500 text-blue-300 font-bold shadow'
+                              : 'bg-amber-500/20 border-amber-500 text-amber-300 font-bold shadow'
+                            : 'bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-neutral-200 hover:border-neutral-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 text-xs font-tech">
+                          {opt.icon}
+                          <span className="truncate">{opt.label}</span>
+                        </div>
+                        <span className="text-[9px] text-neutral-500 line-clamp-1 mt-1 font-mono">
+                          {opt.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           );

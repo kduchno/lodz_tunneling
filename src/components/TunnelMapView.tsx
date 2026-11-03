@@ -5,7 +5,20 @@
 
 import React, { useState } from 'react';
 import { GameState, TBMState } from '../game/types';
-import { Layers, MapPin, Eye, Compass, AlertOctagon, Sparkles, Building2, Info } from 'lucide-react';
+import {
+  Layers,
+  MapPin,
+  Eye,
+  Compass,
+  AlertOctagon,
+  Sparkles,
+  Building2,
+  Info,
+  Navigation,
+  Siren,
+  ShieldAlert,
+  Cpu,
+} from 'lucide-react';
 import { sound } from '../game/audio';
 
 interface TunnelMapViewProps {
@@ -46,18 +59,25 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
     onSelectBuilding(buildingId);
   };
 
+  const handleStreetClick = (streetId: string) => {
+    sound.playClick();
+    onSelectStreet(streetId);
+  };
+
   return (
     <div className="relative w-full bg-neutral-950 border border-neutral-800 rounded-xl overflow-hidden shadow-2xl flex flex-col">
       {/* Top Map View Controls & Mode Toggle */}
-      <div className="flex items-center justify-between px-4 py-2 bg-neutral-900/90 border-b border-neutral-800 text-xs">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 text-xs">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-amber-400" />
-          <span className="font-tech font-bold tracking-wider text-neutral-200 uppercase">
-            {viewMode === 'cross_section' ? 'Przekrój Geologiczny & Zabytki Łodzi' : 'Plan Przebiegu Tunelu & Ulice Łodzi'}
+          <span className="font-tech font-bold tracking-wider text-neutral-100 uppercase">
+            {viewMode === 'cross_section'
+              ? 'Przekrój Inżynieryjny 2D · Geologia & Zabytki Łodzi'
+              : 'Wektorowy Plan Miasta GIS · Ulice, Objazdy & Tarcze TBM'}
           </span>
-          <span className="text-neutral-500 hidden md:inline">|</span>
+          <span className="text-neutral-600 hidden md:inline">|</span>
           <span className="text-[11px] text-amber-400/90 hidden md:inline font-mono">
-            💡 Kliknij na dowolny budynek, aby poznać jego historię, rok budowy i zabezpieczyć fundamenty!
+            💡 {viewMode === 'cross_section' ? 'Kliknij budynek lub tarczę TBM, aby sprawdzić stan' : 'Kliknij arterię, aby zmodyfikować tryb ruchu lub wysłać policję'}
           </span>
         </div>
 
@@ -68,9 +88,9 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
               sound.playClick();
               setViewMode('cross_section');
             }}
-            className={`px-3 py-1 rounded text-xs font-mono transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
               viewMode === 'cross_section'
-                ? 'bg-amber-500 text-neutral-950 font-bold'
+                ? 'bg-amber-500 text-neutral-950 font-bold shadow-md'
                 : 'bg-neutral-800 text-neutral-400 hover:text-neutral-200'
             }`}
           >
@@ -82,414 +102,717 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
               sound.playClick();
               setViewMode('urban_plan');
             }}
-            className={`px-3 py-1 rounded text-xs font-mono transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
               viewMode === 'urban_plan'
-                ? 'bg-amber-500 text-neutral-950 font-bold'
+                ? 'bg-amber-500 text-neutral-950 font-bold shadow-md'
                 : 'bg-neutral-800 text-neutral-400 hover:text-neutral-200'
             }`}
           >
-            Ruch & Ulice
+            Plan Miasta GIS
           </button>
         </div>
       </div>
 
       {/* Main Schematic Canvas SVG Container */}
-      <div className="relative w-full overflow-x-auto min-h-[380px] sm:min-h-[420px] bg-[#0c0d10]">
-        <svg
-          viewBox="0 0 1000 420"
-          className="w-full h-full min-w-[760px] select-none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern id="brickPattern" width="16" height="8" patternUnits="userSpaceOnUse">
-              <rect width="16" height="8" fill="#78350f" />
-              <line x1="0" y1="4" x2="16" y2="4" stroke="#451a03" strokeWidth="0.8" />
-              <line x1="0" y1="0" x2="16" y2="0" stroke="#451a03" strokeWidth="0.8" />
-              <line x1="8" y1="0" x2="8" y2="4" stroke="#451a03" strokeWidth="0.8" />
-              <line x1="16" y1="4" x2="16" y2="8" stroke="#451a03" strokeWidth="0.8" />
-            </pattern>
+      <div className="relative w-full overflow-x-auto min-h-[400px] sm:min-h-[440px] bg-[#090b10]">
+        {viewMode === 'cross_section' ? (
+          <svg
+            viewBox="0 0 1000 440"
+            className="w-full h-full min-w-[760px] select-none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              {/* Gradients for Geological Layers */}
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#0a0f1d" />
+                <stop offset="60%" stopColor="#131b2e" />
+                <stop offset="100%" stopColor="#1e293b" />
+              </linearGradient>
 
-            <pattern id="sandPattern" width="20" height="20" patternUnits="userSpaceOnUse">
-              <rect width="20" height="20" fill="#292524" />
-              <circle cx="5" cy="5" r="1" fill="#78716c" opacity="0.4" />
-              <circle cx="15" cy="12" r="1.2" fill="#a8a29e" opacity="0.3" />
-              <circle cx="8" cy="16" r="0.8" fill="#78716c" opacity="0.5" />
-            </pattern>
+              <linearGradient id="layer1Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#292524" />
+                <stop offset="100%" stopColor="#1c1917" />
+              </linearGradient>
 
-            <pattern id="clayPattern" width="24" height="24" patternUnits="userSpaceOnUse">
-              <rect width="24" height="24" fill="#1c1917" />
-              <line x1="0" y1="0" x2="24" y2="24" stroke="#44403c" strokeWidth="1" opacity="0.3" />
-              <line x1="0" y1="12" x2="12" y2="24" stroke="#44403c" strokeWidth="1" opacity="0.3" />
-              <line x1="12" y1="0" x2="24" y2="12" stroke="#44403c" strokeWidth="1" opacity="0.3" />
-            </pattern>
+              <linearGradient id="layer2Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#1c1917" />
+                <stop offset="50%" stopColor="#292524" />
+                <stop offset="100%" stopColor="#171513" />
+              </linearGradient>
 
-            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#090a0f" />
-              <stop offset="100%" stopColor="#1e1e24" />
-            </linearGradient>
-          </defs>
+              <linearGradient id="layer3Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#111827" />
+                <stop offset="100%" stopColor="#030712" />
+              </linearGradient>
 
-          {/* 1. SKY & SURFACE CITY SKYLINE (Y: 0 to 110) */}
-          <rect x="0" y="0" width="1000" height="110" fill="url(#skyGrad)" />
+              <linearGradient id="waterTableGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#0284c7" stopOpacity="0.25" />
+                <stop offset="50%" stopColor="#06b6d4" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.25" />
+              </linearGradient>
 
-          {/* Historic Łódź Architecture - Interactive Clickable Buildings */}
-          <g id="surface_buildings">
-            {/* 1. Żubardź & Koziny Worker Tenements (x: 120-190) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('zubardz_houses')}
-            >
-              <rect x="125" y="45" width="65" height="65" fill="url(#brickPattern)" stroke="#f59e0b" strokeWidth="1" opacity="0.9" />
-              <rect x="135" y="55" width="8" height="12" fill="#fef08a" opacity="0.8" />
-              <rect x="150" y="55" width="8" height="12" fill="#171717" />
-              <rect x="165" y="55" width="8" height="12" fill="#fef08a" opacity="0.6" />
-              <rect x="135" y="75" width="8" height="12" fill="#171717" />
-              <rect x="150" y="75" width="8" height="12" fill="#fef08a" opacity="0.7" />
-              <rect x="165" y="75" width="8" height="12" fill="#fef08a" opacity="0.9" />
-              {/* Tooltip Pill */}
-              <rect x="120" y="28" width="75" height="14" rx="2" fill="#09090b" stroke="#f59e0b" strokeWidth="0.8" />
-              <text x="124" y="38" fill="#fbbf24" fontSize="6.5" fontWeight="bold">ŻUBARDŹ (1905 r.)</text>
+              <linearGradient id="laserBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ef4444" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.3" />
+              </linearGradient>
+
+              <linearGradient id="cutterheadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f59e0b" />
+                <stop offset="50%" stopColor="#b45309" />
+                <stop offset="100%" stopColor="#78350f" />
+              </linearGradient>
+
+              <linearGradient id="tbmBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#374151" />
+                <stop offset="50%" stopColor="#1f2937" />
+                <stop offset="100%" stopColor="#111827" />
+              </linearGradient>
+
+              <pattern id="lodzBrickPattern" width="12" height="6" patternUnits="userSpaceOnUse">
+                <rect width="12" height="6" fill="#881337" />
+                <line x1="0" y1="3" x2="12" y2="3" stroke="#4c0519" strokeWidth="0.8" />
+                <line x1="0" y1="0" x2="12" y2="0" stroke="#4c0519" strokeWidth="0.8" />
+                <line x1="6" y1="0" x2="6" y2="3" stroke="#4c0519" strokeWidth="0.8" />
+                <line x1="12" y1="3" x2="12" y2="6" stroke="#4c0519" strokeWidth="0.8" />
+              </pattern>
+
+              <pattern id="lightBrickPattern" width="12" height="6" patternUnits="userSpaceOnUse">
+                <rect width="12" height="6" fill="#78350f" />
+                <line x1="0" y1="3" x2="12" y2="3" stroke="#451a03" strokeWidth="0.8" />
+                <line x1="0" y1="0" x2="12" y2="0" stroke="#451a03" strokeWidth="0.8" />
+                <line x1="6" y1="0" x2="6" y2="3" stroke="#451a03" strokeWidth="0.8" />
+              </pattern>
+
+              <pattern id="strataGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" strokeWidth="0.5" opacity="0.04" />
+              </pattern>
+            </defs>
+
+            {/* 1. SKY & CITY ATMOSPHERE (Y: 0 to 110) */}
+            <rect x="0" y="0" width="1000" height="110" fill="url(#skyGrad)" />
+            <rect x="0" y="0" width="1000" height="110" fill="url(#strataGrid)" />
+
+            {/* Distant industrial skyline silhouettes (Łódź textile factory chimneys & spires) */}
+            <g opacity="0.25">
+              <rect x="30" y="55" width="22" height="55" fill="#475569" />
+              <rect x="38" y="25" width="6" height="30" fill="#475569" />
+              <rect x="220" y="45" width="45" height="65" fill="#475569" />
+              <polygon points="220,45 242,20 265,45" fill="#475569" />
+              <rect x="440" y="35" width="8" height="75" fill="#475569" />
+              <rect x="620" y="40" width="30" height="70" fill="#475569" />
+              <rect x="850" y="30" width="28" height="80" fill="#475569" />
             </g>
 
-            {/* 2. Manufaktura - Fabryka Poznańskiego (x: 335-415) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('manufaktura_ogrodowa')}
-            >
-              <rect x="335" y="30" width="80" height="80" fill="#881337" stroke="#fbbf24" strokeWidth="1" />
-              <polygon points="335,30 375,10 415,30" fill="#4c0519" />
-              <rect x="365" y="20" width="20" height="15" fill="#f59e0b" opacity="0.7" />
-              <text x="345" y="95" fill="#fbcfe8" fontSize="8" fontFamily="sans-serif" fontWeight="bold">MANUFAKTURA</text>
-              {/* Badge */}
-              <rect x="338" y="10" width="74" height="13" rx="2" fill="#09090b" stroke="#fbbf24" strokeWidth="0.8" />
-              <text x="342" y="19" fill="#fbbf24" fontSize="6" fontWeight="bold">POZNAŃSKI (1877 r.)</text>
+            {/* Historic Łódź Architecture - Interactive Clickable Buildings */}
+            <g id="surface_buildings">
+              {/* 1. Żubardź & Koziny Worker Tenements (x: 125-190) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('zubardz_houses')}
+              >
+                <rect x="125" y="42" width="68" height="68" rx="2" fill="url(#lightBrickPattern)" stroke="#f59e0b" strokeWidth="1.2" />
+                <rect x="125" y="40" width="68" height="4" fill="#451a03" />
+                {/* Windows */}
+                <rect x="134" y="50" width="9" height="12" rx="1" fill="#fef08a" opacity="0.9" />
+                <rect x="150" y="50" width="9" height="12" rx="1" fill="#0f172a" />
+                <rect x="166" y="50" width="9" height="12" rx="1" fill="#fef08a" opacity="0.8" />
+                <rect x="134" y="70" width="9" height="12" rx="1" fill="#0f172a" />
+                <rect x="150" y="70" width="9" height="12" rx="1" fill="#fef08a" opacity="0.85" />
+                <rect x="166" y="70" width="9" height="12" rx="1" fill="#fef08a" opacity="0.9" />
+                <rect x="150" y="90" width="10" height="20" fill="#292524" />
+                {/* Modern Tag */}
+                <rect x="120" y="24" width="78" height="15" rx="3" fill="#09090b" stroke="#f59e0b" strokeWidth="1" />
+                <text x="124" y="34.5" fill="#fbbf24" fontSize="7" fontWeight="bold" fontFamily="monospace">ŻUBARDŹ (1905)</text>
+              </g>
+
+              {/* 2. Manufaktura - Fabryka Poznańskiego (x: 335-415) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('manufaktura_ogrodowa')}
+              >
+                <rect x="330" y="28" width="88" height="82" rx="2" fill="url(#lodzBrickPattern)" stroke="#fbbf24" strokeWidth="1.5" />
+                <polygon points="330,28 374,8 418,28" fill="#4c0519" />
+                {/* Arched Factory Windows */}
+                <rect x="340" y="38" width="10" height="16" rx="5" fill="#fef08a" opacity="0.8" />
+                <rect x="358" y="38" width="10" height="16" rx="5" fill="#fef08a" opacity="0.8" />
+                <rect x="376" y="38" width="10" height="16" rx="5" fill="#fef08a" opacity="0.8" />
+                <rect x="394" y="38" width="10" height="16" rx="5" fill="#fef08a" opacity="0.8" />
+                {/* Factory Clock */}
+                <circle cx="374" cy="22" r="5" fill="#fef08a" stroke="#ca8a04" strokeWidth="1" />
+                {/* Factory Chimney */}
+                <rect x="412" y="12" width="6" height="30" fill="#78350f" stroke="#451a03" />
+                {/* Modern Tag */}
+                <rect x="334" y="6" width="80" height="15" rx="3" fill="#09090b" stroke="#fbbf24" strokeWidth="1" />
+                <text x="338" y="16.5" fill="#fbbf24" fontSize="7" fontWeight="bold" fontFamily="monospace">MANUFAKTURA 1877</text>
+              </g>
+
+              {/* 3. Kamienica Mielczarskiego 14 (x: 480-545) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('mielczarskiego_14')}
+              >
+                <rect x="480" y="44" width="58" height="66" rx="1.5" fill="url(#lightBrickPattern)" stroke="#94a3b8" strokeWidth="1.2" />
+                <rect x="478" y="42" width="62" height="3" fill="#334155" />
+                <rect x="488" y="52" width="8" height="11" fill="#fef08a" opacity="0.85" />
+                <rect x="504" y="52" width="8" height="11" fill="#fef08a" opacity="0.85" />
+                <rect x="520" y="52" width="8" height="11" fill="#0f172a" />
+                <rect x="488" y="70" width="8" height="11" fill="#0f172a" />
+                <rect x="504" y="70" width="8" height="11" fill="#fef08a" opacity="0.9" />
+                <rect x="520" y="70" width="8" height="11" fill="#fef08a" opacity="0.8" />
+                {/* Modern Tag */}
+                <rect x="475" y="27" width="68" height="14" rx="3" fill="#09090b" stroke="#94a3b8" strokeWidth="1" />
+                <text x="478" y="37" fill="#e2e8f0" fontSize="6.5" fontWeight="bold" fontFamily="monospace">MIELCZARSKIEGO</text>
+              </g>
+
+              {/* 4. Kamienica 1 Maja 16 (x: 560-625) - High Risk Point */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('1maja_16')}
+              >
+                <rect x="560" y="36" width="64" height="74" rx="2" fill="url(#lodzBrickPattern)" stroke="#f43f5e" strokeWidth="1.5" />
+                <polygon points="560,36 592,18 624,36" fill="#3f1d24" />
+                {/* Structural crack warning effect */}
+                <line x1="588" y1="36" x2="594" y2="72" stroke="#ef4444" strokeWidth="1.2" strokeDasharray="3 2" />
+                <rect x="570" y="46" width="9" height="13" fill="#fef08a" opacity="0.8" />
+                <rect x="588" y="46" width="9" height="13" fill="#0f172a" />
+                <rect x="606" y="46" width="9" height="13" fill="#fef08a" opacity="0.8" />
+                <rect x="570" y="68" width="9" height="13" fill="#fef08a" opacity="0.75" />
+                <rect x="588" y="68" width="9" height="13" fill="#fef08a" opacity="0.85" />
+                <rect x="606" y="68" width="9" height="13" fill="#0f172a" />
+                {/* Modern Tag */}
+                <rect x="555" y="19" width="74" height="14" rx="3" fill="#09090b" stroke="#f43f5e" strokeWidth="1" />
+                <text x="560" y="29" fill="#fda4af" fontSize="6.5" fontWeight="bold" fontFamily="monospace">1 MAJA 16 (1908)</text>
+              </g>
+
+              {/* 5. Zielona 6 / Zachodnia (x: 645-725) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('zielona_6')}
+              >
+                <rect x="645" y="32" width="76" height="78" rx="2" fill="url(#lightBrickPattern)" stroke="#f59e0b" strokeWidth="1.5" />
+                <polygon points="642,32 683,12 724,32" fill="#451a03" />
+                {/* Mansard roof balconies */}
+                <line x1="655" y1="58" x2="675" y2="58" stroke="#ca8a04" strokeWidth="1.5" />
+                <line x1="695" y1="58" x2="715" y2="58" stroke="#ca8a04" strokeWidth="1.5" />
+                <rect x="658" y="44" width="12" height="14" fill="#fef08a" opacity="0.8" />
+                <rect x="698" y="44" width="12" height="14" fill="#fef08a" opacity="0.8" />
+                <rect x="658" y="68" width="12" height="14" fill="#fef08a" opacity="0.85" />
+                <rect x="698" y="68" width="12" height="14" fill="#0f172a" />
+                {/* Active Seismic Sensor Pulsing Rings */}
+                <circle cx="683" cy="85" r="7" fill="none" stroke="#10b981" strokeWidth="1" opacity="0.5" className="animate-ping" />
+                <circle cx="683" cy="85" r="3.5" fill="#10b981" />
+                {/* Modern Tag */}
+                <rect x="644" y="2" width="78" height="14" rx="3" fill="#09090b" stroke="#f59e0b" strokeWidth="1" />
+                <text x="649" y="12" fill="#fef08a" fontSize="6.5" fontWeight="bold" fontFamily="monospace">ZIELONA 6 (1894)</text>
+              </g>
+
+              {/* 6. Piotrkowska 86 - Gutenberg Tenement (x: 735-800) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('piotrkowska_86')}
+              >
+                <rect x="735" y="30" width="65" height="80" rx="2" fill="url(#lodzBrickPattern)" stroke="#eab308" strokeWidth="1.2" />
+                <polygon points="732,30 767,10 802,30" fill="#713f12" />
+                {/* Neo-Gothic Turret */}
+                <polygon points="735,30 745,14 755,30" fill="#ca8a04" />
+                <polygon points="782,30 792,14 802,30" fill="#ca8a04" />
+                <rect x="746" y="42" width="10" height="14" fill="#fef08a" opacity="0.9" />
+                <rect x="772" y="42" width="10" height="14" fill="#fef08a" opacity="0.9" />
+                <rect x="746" y="66" width="10" height="14" fill="#0f172a" />
+                <rect x="772" y="66" width="10" height="14" fill="#fef08a" opacity="0.85" />
+                {/* Modern Tag */}
+                <rect x="732" y="0" width="72" height="14" rx="3" fill="#09090b" stroke="#eab308" strokeWidth="1" />
+                <text x="736" y="9.5" fill="#fef08a" fontSize="6" fontWeight="bold" fontFamily="monospace">PIOTRKOWSKA 86</text>
+              </g>
+
+              {/* 7. Cerkiew św. Aleksandra Newskiego (x: 810-870) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('cerkiew_aleksandra')}
+              >
+                <rect x="810" y="44" width="60" height="66" rx="2" fill="#451a03" stroke="#facc15" strokeWidth="1.2" />
+                {/* Gilded Byzantine Dome with metallic gradient */}
+                <path d="M 822 44 C 822 20, 858 20, 858 44 Z" fill="url(#cutterheadGrad)" stroke="#fde047" strokeWidth="1.2" />
+                <line x1="840" y1="16" x2="840" y2="25" stroke="#fde047" strokeWidth="1.8" />
+                <line x1="835" y1="19" x2="845" y2="19" stroke="#fde047" strokeWidth="1.8" />
+                <rect x="832" y="58" width="16" height="22" rx="8" fill="#fef08a" opacity="0.75" />
+                {/* Modern Tag */}
+                <rect x="806" y="5" width="68" height="14" rx="3" fill="#09090b" stroke="#facc15" strokeWidth="1" />
+                <text x="810" y="15" fill="#fef08a" fontSize="6.5" fontWeight="bold" fontFamily="monospace">CERKIEW 1884</text>
+              </g>
+
+              {/* 8. Łódź Fabryczna Station Glass/Steel Canopy (x: 880-995) */}
+              <g
+                className="cursor-pointer group"
+                onClick={() => handleBuildingClick('fabryczna_terminal')}
+              >
+                <polygon points="880,110 900,42 985,42 995,110" fill="#0369a1" opacity="0.35" stroke="#38bdf8" strokeWidth="1.5" />
+                {/* Architectural Spaceframe Triangles */}
+                <line x1="900" y1="42" x2="920" y2="110" stroke="#38bdf8" strokeWidth="1.2" opacity="0.7" />
+                <line x1="940" y1="42" x2="950" y2="110" stroke="#38bdf8" strokeWidth="1.2" opacity="0.7" />
+                <line x1="965" y1="42" x2="975" y2="110" stroke="#38bdf8" strokeWidth="1.2" opacity="0.7" />
+                <line x1="900" y1="75" x2="985" y2="75" stroke="#38bdf8" strokeWidth="1" strokeDasharray="4 2" />
+                <text x="895" y="72" fill="#e0f2fe" fontSize="8.5" fontWeight="bold" fontFamily="sans-serif">DWORZEC FABRYCZNA</text>
+                {/* Modern Tag */}
+                <rect x="888" y="24" width="92" height="14" rx="3" fill="#09090b" stroke="#38bdf8" strokeWidth="1" />
+                <text x="892" y="34" fill="#bae6fd" fontSize="6.5" fontWeight="bold" fontFamily="monospace">FABRYCZNA (2016)</text>
+              </g>
             </g>
 
-            {/* 3. Kamienica Mielczarskiego 14 (x: 480-545) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('mielczarskiego_14')}
-            >
-              <rect x="480" y="48" width="55" height="62" fill="url(#brickPattern)" stroke="#e2e8f0" strokeWidth="1" />
-              <rect x="490" y="58" width="8" height="10" fill="#fef08a" opacity="0.8" />
-              <rect x="505" y="58" width="8" height="10" fill="#fef08a" opacity="0.8" />
-              <rect x="520" y="58" width="8" height="10" fill="#171717" />
-              <rect x="490" y="74" width="8" height="10" fill="#171717" />
-              <rect x="505" y="74" width="8" height="10" fill="#fef08a" opacity="0.8" />
-              <rect x="520" y="74" width="8" height="10" fill="#fef08a" opacity="0.7" />
-              {/* Badge */}
-              <rect x="475" y="32" width="65" height="13" rx="2" fill="#09090b" stroke="#94a3b8" strokeWidth="0.8" />
-              <text x="478" y="41" fill="#e2e8f0" fontSize="5.5" fontWeight="bold">MIELCZARSKIEGO (1902)</text>
+            {/* Surface Street Line & Asphalt (Y: 110) */}
+            <rect x="0" y="110" width="1000" height="18" fill="#18181b" />
+            <line x1="0" y1="110" x2="1000" y2="110" stroke="#3f3f46" strokeWidth="2" />
+            <line x1="0" y1="119" x2="1000" y2="119" stroke="#fbbf24" strokeWidth="1" strokeDasharray="10 8" />
+
+            {/* Surface Traffic Vehicles */}
+            <g id="surface_traffic_layer">
+              {/* Modern MPK Low-Floor Tram with Pantograph */}
+              <g transform="translate(470, 93)">
+                <line x1="0" y1="0" x2="52" y2="0" stroke="#64748b" strokeWidth="0.8" />
+                {/* Pantograph */}
+                <polyline points="20,0 26,-7 32,0" fill="none" stroke="#94a3b8" strokeWidth="1" />
+                <rect x="0" y="0" width="52" height="16" rx="3" fill="#ca8a04" stroke="#eab308" strokeWidth="1" />
+                <rect x="4" y="3" width="8" height="7" rx="1" fill="#0284c7" />
+                <rect x="15" y="3" width="8" height="7" rx="1" fill="#0284c7" />
+                <rect x="26" y="3" width="8" height="7" rx="1" fill="#0284c7" />
+                <rect x="37" y="3" width="8" height="7" rx="1" fill="#0284c7" />
+                <circle cx="10" cy="16" r="2.5" fill="#27272a" />
+                <circle cx="42" cy="16" r="2.5" fill="#27272a" />
+                <text x="18" y="12" fill="#000" fontSize="5" fontWeight="bold" fontFamily="monospace">MPK ŁÓDŹ 12</text>
+              </g>
+
+              {/* Police Patrol Car with Flashing Blue LED */}
+              {state.streets.some((s) => s.mode === 'police_patrol_detour') && (
+                <g transform="translate(630, 97)">
+                  <rect x="0" y="2" width="28" height="11" rx="2" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1" />
+                  <rect x="5" y="0" width="18" height="5" rx="1" fill="#172554" />
+                  <circle cx="14" cy="-2" r="2.5" fill="#3b82f6" className="animate-ping" />
+                  <circle cx="14" cy="-2" r="1.5" fill="#93c5fd" />
+                  <circle cx="6" cy="13" r="2" fill="#0f172a" />
+                  <circle cx="22" cy="13" r="2" fill="#0f172a" />
+                  <text x="7" y="8" fill="#fff" fontSize="4.5" fontWeight="bold">POLICJA</text>
+                </g>
+              )}
+
+              {/* Concrete Tubbing Flatbed Truck */}
+              <g transform="translate(230, 96)">
+                <rect x="0" y="3" width="16" height="11" rx="1" fill="#ea580c" />
+                <rect x="18" y="1" width="34" height="13" rx="1" fill="#3f3f46" />
+                {/* Precast Rings on bed */}
+                <circle cx="28" cy="7" r="5" fill="none" stroke="#e4e4e7" strokeWidth="2" />
+                <circle cx="42" cy="7" r="5" fill="none" stroke="#e4e4e7" strokeWidth="2" />
+                <circle cx="6" cy="14" r="2.2" fill="#09090b" />
+                <circle cx="24" cy="14" r="2.2" fill="#09090b" />
+                <circle cx="44" cy="14" r="2.2" fill="#09090b" />
+              </g>
             </g>
 
-            {/* 4. Kamienica 1 Maja 16 (x: 560-625) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('1maja_16')}
-            >
-              <rect x="560" y="40" width="60" height="70" fill="url(#brickPattern)" stroke="#f43f5e" strokeWidth="1.2" />
-              <rect x="570" y="50" width="8" height="12" fill="#fef08a" opacity="0.8" />
-              <rect x="585" y="50" width="8" height="12" fill="#171717" />
-              <rect x="600" y="50" width="8" height="12" fill="#fef08a" opacity="0.8" />
-              <rect x="570" y="70" width="8" height="12" fill="#fef08a" opacity="0.7" />
-              <rect x="585" y="70" width="8" height="12" fill="#fef08a" opacity="0.9" />
-              <rect x="600" y="70" width="8" height="12" fill="#171717" />
-              {/* Badge */}
-              <rect x="555" y="24" width="70" height="13" rx="2" fill="#09090b" stroke="#f43f5e" strokeWidth="0.8" />
-              <text x="560" y="33" fill="#fda4af" fontSize="5.5" fontWeight="bold">UL. 1 MAJA 16 (1908)</text>
-            </g>
+            {/* 2. GEOLOGICAL STRATA LAYERS */}
+            {/* Layer I: Sandy Clay & Moraine Fill (0-10m) */}
+            <rect x="0" y="128" width="1000" height="72" fill="url(#layer1Grad)" />
+            <text x="15" y="146" fill="#a8a29e" fontSize="9" fontFamily="monospace" opacity="0.8">
+              [STRATA I] 0-10m p.p.t. · Piaski pylaste, nasypy antropogeniczne & gliny zwałowe
+            </text>
 
-            {/* 5. Historic Tenement at Zielona 6 / Zachodnia (x: 640-730) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('zielona_6')}
-            >
-              <rect x="640" y="35" width="85" height="75" fill="url(#brickPattern)" stroke="#f59e0b" strokeWidth="1.5" />
-              <polygon points="635,35 682,15 730,35" fill="#451a03" />
-              <rect x="652" y="45" width="10" height="14" fill="#fef08a" opacity="0.8" />
-              <rect x="670" y="45" width="10" height="14" fill="#fef08a" opacity="0.8" />
-              <rect x="688" y="45" width="10" height="14" fill="#fef08a" opacity="0.7" />
-              <rect x="706" y="45" width="10" height="14" fill="#171717" />
-              <rect x="652" y="68" width="10" height="14" fill="#171717" />
-              <rect x="670" y="68" width="10" height="14" fill="#fef08a" opacity="0.9" />
-              <rect x="688" y="68" width="10" height="14" fill="#fef08a" opacity="0.7" />
-              <rect x="706" y="68" width="10" height="14" fill="#fef08a" opacity="0.8" />
-
-              {/* Sensor dot */}
-              <circle
-                cx="685"
-                cy="88"
-                r="4"
-                fill={state.structuralIntegrityPercent > 70 ? '#10b981' : '#ef4444'}
-                className="animate-ping"
-              />
-              <circle
-                cx="685"
-                cy="88"
-                r="3"
-                fill={state.structuralIntegrityPercent > 70 ? '#10b981' : '#ef4444'}
-              />
-              {/* Badge */}
-              <rect x="642" y="2" width="80" height="13" rx="2" fill="#09090b" stroke="#f59e0b" strokeWidth="1" />
-              <text x="648" y="11" fill="#fef08a" fontSize="6.5" fontWeight="bold">UL. ZIELONA 6 (1894)</text>
-            </g>
-
-            {/* 6. Piotrkowska 86 (x: 730-798) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('piotrkowska_86')}
-            >
-              <rect x="730" y="32" width="68" height="78" fill="url(#brickPattern)" stroke="#eab308" strokeWidth="1.2" />
-              <polygon points="726,32 764,12 800,32" fill="#713f12" />
-              <rect x="740" y="42" width="9" height="13" fill="#fef08a" opacity="0.9" />
-              <rect x="755" y="42" width="9" height="13" fill="#fef08a" opacity="0.8" />
-              <rect x="770" y="42" width="9" height="13" fill="#171717" />
-              <rect x="740" y="65" width="9" height="13" fill="#171717" />
-              <rect x="755" y="65" width="9" height="13" fill="#fef08a" opacity="0.8" />
-              <rect x="770" y="65" width="9" height="13" fill="#fef08a" opacity="0.9" />
-              {/* Badge */}
-              <rect x="726" y="1" width="76" height="13" rx="2" fill="#09090b" stroke="#eab308" strokeWidth="0.8" />
-              <text x="730" y="10" fill="#fef08a" fontSize="6" fontWeight="bold">PIOTRKOWSKA 86 (1889)</text>
-            </g>
-
-            {/* 7. Cerkiew św. Aleksandra Newskiego (x: 806-868) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('cerkiew_aleksandra')}
-            >
-              <rect x="806" y="45" width="62" height="65" fill="#451a03" stroke="#facc15" strokeWidth="1.2" />
-              {/* Golden Byzantine Dome */}
-              <path d="M 820 45 C 820 22, 854 22, 854 45 Z" fill="#eab308" stroke="#fde047" strokeWidth="1" />
-              <line x1="837" y1="18" x2="837" y2="26" stroke="#fde047" strokeWidth="1.5" />
-              <line x1="833" y1="21" x2="841" y2="21" stroke="#fde047" strokeWidth="1.5" />
-              <rect x="830" y="60" width="14" height="20" rx="7" fill="#fef08a" opacity="0.7" />
-              {/* Badge */}
-              <rect x="804" y="6" width="68" height="13" rx="2" fill="#09090b" stroke="#facc15" strokeWidth="0.8" />
-              <text x="808" y="15" fill="#fef08a" fontSize="5.5" fontWeight="bold">CERKIEW (1884 r.)</text>
-            </g>
-
-            {/* 8. Łódź Fabryczna Station (x: 875-995) */}
-            <g
-              className="cursor-pointer group"
-              onClick={() => handleBuildingClick('fabryczna_terminal')}
-            >
-              <polygon points="875,110 895,45 985,45 995,110" fill="#0284c7" opacity="0.4" stroke="#38bdf8" strokeWidth="1.5" />
-              <line x1="895" y1="45" x2="915" y2="110" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
-              <line x1="935" y1="45" x2="945" y2="110" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
-              <line x1="960" y1="45" x2="970" y2="110" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
-              <text x="895" y="75" fill="#e0f2fe" fontSize="9" fontWeight="bold" fontFamily="sans-serif">DWORZEC FABRYCZNA</text>
-              {/* Badge */}
-              <rect x="885" y="28" width="90" height="13" rx="2" fill="#09090b" stroke="#38bdf8" strokeWidth="0.8" />
-              <text x="890" y="37" fill="#bae6fd" fontSize="6" fontWeight="bold">NOWA FABRYCZNA (2016)</text>
-            </g>
-          </g>
-
-          {/* Street Level Line (Y: 110) */}
-          <line x1="0" y1="110" x2="1000" y2="110" stroke="#737373" strokeWidth="3" />
-
-          {/* Surface Traffic & Detours */}
-          <g id="surface_traffic">
-            <rect x="0" y="110" width="1000" height="16" fill="#171717" />
-            <line x1="0" y1="118" x2="1000" y2="118" stroke="#e5e5e5" strokeWidth="1" strokeDasharray="8 6" />
-
-            {/* Yellow MPK Tram */}
-            <g transform="translate(480, 96)">
-              <rect x="0" y="0" width="48" height="14" rx="2" fill="#eab308" stroke="#ca8a04" strokeWidth="1" />
-              <rect x="4" y="2" width="7" height="6" fill="#0284c7" />
-              <rect x="14" y="2" width="7" height="6" fill="#0284c7" />
-              <rect x="24" y="2" width="7" height="6" fill="#0284c7" />
-              <rect x="34" y="2" width="7" height="6" fill="#0284c7" />
-              <circle cx="10" cy="14" r="2.5" fill="#404040" />
-              <circle cx="38" cy="14" r="2.5" fill="#404040" />
-              <text x="18" y="10" fill="#000" fontSize="5" fontWeight="bold">MPK 12</text>
-            </g>
-
-            {/* Concrete Tubbing Flatbed Truck */}
-            <g transform="translate(240, 98)">
-              <rect x="0" y="2" width="16" height="10" rx="1" fill="#ea580c" />
-              <rect x="18" y="0" width="30" height="12" fill="#52525b" />
-              <circle cx="28" cy="6" r="4.5" fill="none" stroke="#d4d4d8" strokeWidth="2" />
-              <circle cx="38" cy="6" r="4.5" fill="none" stroke="#d4d4d8" strokeWidth="2" />
-              <circle cx="6" cy="12" r="2" fill="#18181b" />
-              <circle cx="24" cy="12" r="2" fill="#18181b" />
-              <circle cx="42" cy="12" r="2" fill="#18181b" />
-            </g>
-          </g>
-
-          {/* 2. GEOLOGICAL STRATA */}
-          <rect x="0" y="126" width="1000" height="74" fill="url(#sandPattern)" />
-          <text x="15" y="145" fill="#a8a29e" fontSize="9" fontFamily="monospace" opacity="0.7">
-            [WARSTWA I] Piaski pylaste & gliny zwałowe (0-10m)
-          </text>
-
-          <rect x="0" y="200" width="1000" height="90" fill="#1f1d1d" opacity="0.9" />
-          <ellipse cx="280" cy="245" rx="14" ry="10" fill="#71717a" stroke="#52525b" strokeWidth="1.5" />
-          <ellipse cx="510" cy="265" rx="18" ry="12" fill="#71717a" stroke="#ef4444" strokeWidth="1" strokeDasharray="3 2" />
-          <ellipse cx="730" cy="235" rx="12" ry="9" fill="#71717a" stroke="#52525b" strokeWidth="1" />
-          <text x="15" y="220" fill="#fbbf24" fontSize="9" fontFamily="monospace" opacity="0.7">
-            [WARSTWA II] Piaski polodowcowe & głazy narzutowe (granit skandynawski)
-          </text>
-
-          <rect x="0" y="290" width="1000" height="130" fill="url(#clayPattern)" />
-          <text x="15" y="315" fill="#78716c" fontSize="9" fontFamily="monospace" opacity="0.7">
-            [WARSTWA III] Zwięzłe iły poznańskie i pliocenu (18-35m p.p.t.)
-          </text>
-
-          {/* 3. STATIONS & SHAFTS */}
-          {/* Koziny */}
-          <g transform={`translate(${stationCoords.koziny.x - 30}, 160)`}>
-            <rect x="0" y="0" width="60" height="180" fill="#18181b" stroke="#71717a" strokeWidth="2" strokeDasharray="4 2" />
-            <text x="5" y="20" fill="#e5e5e5" fontSize="8" fontWeight="bold">KOZINY</text>
-            <text x="5" y="32" fill="#a1a1aa" fontSize="6">Komora Rozjazdowa</text>
-          </g>
-
-          {/* Polesie */}
-          <g transform={`translate(${stationCoords.polesie.x - 35}, 160)`}>
-            <rect
-              x="0"
-              y="0"
-              width="70"
-              height="150"
-              fill={tbmKatarzyna.currentDistanceMeters >= 750 ? '#064e3b' : '#1e1b4b'}
-              stroke={tbmKatarzyna.currentDistanceMeters >= 750 ? '#10b981' : '#6366f1'}
-              strokeWidth="2"
+            {/* Groundwater Aquifer Wave Overlay */}
+            <path
+              d="M 0 196 Q 250 190, 500 196 T 1000 196 L 1000 204 L 0 204 Z"
+              fill="url(#waterTableGrad)"
             />
-            <text x="8" y="20" fill="#e0e7ff" fontSize="9" fontWeight="bold">ŁÓDŹ POLESIE</text>
-            <text x="8" y="32" fill="#a5b4fc" fontSize="6">Stacja Manufaktura</text>
-            {tbmKatarzyna.currentDistanceMeters >= 750 && (
-              <text x="8" y="70" fill="#34d399" fontSize="8" fontWeight="bold">✓ PRZEBICIE</text>
-            )}
-          </g>
+            <text x="15" y="193" fill="#38bdf8" fontSize="8" fontFamily="monospace" opacity="0.9">
+              ≋ Zwierciadło wód naporowych (Poziom piezometryczny)
+            </text>
 
-          {/* Śródmieście */}
-          <g transform={`translate(${stationCoords.srodmiescie.x - 40}, 170)`}>
-            <rect
-              x="0"
-              y="0"
-              width="80"
-              height="160"
-              fill={tbmKatarzyna.currentDistanceMeters >= 1750 ? '#064e3b' : '#312e81'}
-              stroke={tbmKatarzyna.currentDistanceMeters >= 1750 ? '#10b981' : '#818cf8'}
-              strokeWidth="2"
+            {/* Layer II: Glacial gravels & Scandinavian Erratics (10-22m) */}
+            <rect x="0" y="200" width="1000" height="92" fill="url(#layer2Grad)" />
+            <text x="15" y="218" fill="#fbbf24" fontSize="9" fontFamily="monospace" opacity="0.8">
+              [STRATA II] 10-22m p.p.t. · Żwiry polodowcowe & głazy narzutowe (granit skandynawski)
+            </text>
+
+            {/* Embedded Granite Boulders with high-res styling */}
+            <g id="boulder_cluster_erratics">
+              <ellipse cx="280" cy="248" rx="16" ry="11" fill="#52525b" stroke="#71717a" strokeWidth="1.5" />
+              <ellipse cx="276" cy="244" rx="6" ry="4" fill="#a1a1aa" opacity="0.4" />
+
+              <ellipse cx="510" cy="268" rx="20" ry="13" fill="#52525b" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 2" />
+              <ellipse cx="505" cy="264" rx="8" ry="4" fill="#f87171" opacity="0.3" />
+              <text x="475" y="292" fill="#f87171" fontSize="7" fontFamily="monospace">Głaz Ø 2.4m</text>
+
+              <ellipse cx="735" cy="240" rx="14" ry="10" fill="#52525b" stroke="#71717a" strokeWidth="1.5" />
+              <ellipse cx="732" cy="237" rx="5" ry="3" fill="#a1a1aa" opacity="0.4" />
+            </g>
+
+            {/* Layer III: Poznań & Pliocene Stiff Clays (22-40m) */}
+            <rect x="0" y="292" width="1000" height="148" fill="url(#layer3Grad)" />
+            <text x="15" y="312" fill="#71717a" fontSize="9" fontFamily="monospace" opacity="0.8">
+              [STRATA III] 22-40m p.p.t. · Zwięzłe iły poznańskie i pliocenu (Wysoka plastyczność)
+            </text>
+
+            {/* 3. UNDERGROUND STATIONS & SHAFTS */}
+            {/* Koziny Junction Chamber */}
+            <g transform={`translate(${stationCoords.koziny.x - 30}, 150)`}>
+              <rect x="0" y="0" width="60" height="195" rx="3" fill="#0f172a" stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
+              <rect x="4" y="4" width="52" height="18" fill="#1e293b" />
+              <text x="8" y="16" fill="#f8fafc" fontSize="8" fontWeight="bold">KOZINY</text>
+              <text x="8" y="34" fill="#94a3b8" fontSize="6.5">Komora Rozjazdowa</text>
+            </g>
+
+            {/* Łódź Polesie Station */}
+            <g transform={`translate(${stationCoords.polesie.x - 35}, 150)`}>
+              <rect
+                x="0"
+                y="0"
+                width="70"
+                height="165"
+                rx="3"
+                fill={tbmKatarzyna.currentDistanceMeters >= 750 ? '#064e3b' : '#1e1b4b'}
+                stroke={tbmKatarzyna.currentDistanceMeters >= 750 ? '#10b981' : '#6366f1'}
+                strokeWidth="2"
+              />
+              <rect x="4" y="4" width="62" height="20" fill="#312e81" opacity="0.6" />
+              <text x="8" y="18" fill="#e0e7ff" fontSize="8.5" fontWeight="bold">ŁÓDŹ POLESIE</text>
+              <text x="8" y="35" fill="#a5b4fc" fontSize="6.5">Stacja Manufaktura</text>
+              {tbmKatarzyna.currentDistanceMeters >= 750 && (
+                <text x="8" y="80" fill="#34d399" fontSize="8.5" fontWeight="bold">✓ PRZEBICIE</text>
+              )}
+            </g>
+
+            {/* Łódź Śródmieście Station */}
+            <g transform={`translate(${stationCoords.srodmiescie.x - 40}, 160)`}>
+              <rect
+                x="0"
+                y="0"
+                width="80"
+                height="175"
+                rx="3"
+                fill={tbmKatarzyna.currentDistanceMeters >= 1750 ? '#064e3b' : '#1e1b4b'}
+                stroke={tbmKatarzyna.currentDistanceMeters >= 1750 ? '#10b981' : '#818cf8'}
+                strokeWidth="2"
+              />
+              <rect x="4" y="4" width="72" height="20" fill="#312e81" opacity="0.6" />
+              <text x="6" y="18" fill="#e0e7ff" fontSize="8.5" fontWeight="bold">ŚRÓDMIEŚCIE</text>
+              <text x="6" y="35" fill="#a5b4fc" fontSize="6.5">Przystanek Centralny</text>
+              {tbmKatarzyna.currentDistanceMeters >= 1750 && (
+                <text x="6" y="90" fill="#34d399" fontSize="8.5" fontWeight="bold">✓ PRZEBICIE</text>
+              )}
+            </g>
+
+            {/* Łódź Fabryczna Hub */}
+            <g transform={`translate(${stationCoords.fabryczna.x - 45}, 160)`}>
+              <rect
+                x="0"
+                y="0"
+                width="95"
+                height="185"
+                rx="3"
+                fill={tbmKatarzyna.currentDistanceMeters >= 2750 ? '#064e3b' : '#0c4a6e'}
+                stroke={tbmKatarzyna.currentDistanceMeters >= 2750 ? '#10b981' : '#38bdf8'}
+                strokeWidth="2.5"
+              />
+              <rect x="4" y="4" width="87" height="20" fill="#0284c7" opacity="0.4" />
+              <text x="8" y="18" fill="#f0f9ff" fontSize="9" fontWeight="bold">ŁÓDŹ FABRYCZNA</text>
+              <text x="8" y="35" fill="#bae6fd" fontSize="6.5">Węzeł Średnicowy</text>
+            </g>
+
+            {/* 4. TUNNEL TUBES - Modern Precast Segmental Lining */}
+            {/* Main Katarzyna Tube (Double-Track Ø 13.04m) */}
+            <path
+              d={`M 160 272 Q ${160 + (katarzynaX - 160) * 0.5} ${267} ${katarzynaX} ${272}`}
+              fill="none"
+              stroke="#cbd5e1"
+              strokeWidth="28"
+              strokeLinecap="butt"
             />
-            <text x="6" y="20" fill="#e0e7ff" fontSize="9" fontWeight="bold">ŁÓDŹ ŚRÓDMIEŚCIE</text>
-            <text x="6" y="32" fill="#a5b4fc" fontSize="6">Przystanek Centralny</text>
-            {tbmKatarzyna.currentDistanceMeters >= 1750 && (
-              <text x="6" y="80" fill="#34d399" fontSize="8" fontWeight="bold">✓ PRZEBICIE</text>
-            )}
-          </g>
+            {/* Dark excavated interior */}
+            <path
+              d={`M 160 272 Q ${160 + (katarzynaX - 160) * 0.5} ${267} ${katarzynaX} ${272}`}
+              fill="none"
+              stroke="#0f172a"
+              strokeWidth="22"
+              strokeLinecap="butt"
+            />
+            {/* Railroad Track Sleepers & Rails */}
+            <path
+              d={`M 160 276 Q ${160 + (katarzynaX - 160) * 0.5} ${271} ${katarzynaX} ${276}`}
+              fill="none"
+              stroke="#eab308"
+              strokeWidth="1.5"
+              strokeDasharray="4 3"
+            />
+            {/* Laser Guidance Beam */}
+            <path
+              d={`M 160 266 Q ${160 + (katarzynaX - 160) * 0.5} ${261} ${katarzynaX} ${266}`}
+              fill="none"
+              stroke="url(#laserBeamGrad)"
+              strokeWidth="1"
+            />
 
-          {/* Fabryczna */}
-          <g transform={`translate(${stationCoords.fabryczna.x - 45}, 170)`}>
-            <rect
-              x="0"
-              y="0"
-              width="90"
-              height="170"
-              fill={tbmKatarzyna.currentDistanceMeters >= 2750 ? '#064e3b' : '#0c4a6e'}
-              stroke={tbmKatarzyna.currentDistanceMeters >= 2750 ? '#10b981' : '#38bdf8'}
+            {/* 5. TBM KATARZYNA (High-Fidelity Vector Shield) */}
+            <g
+              id="tbm_katarzyna_vector"
+              transform={`translate(${katarzynaX}, 272)`}
+              className="cursor-pointer group"
+              onClick={() => onSelectTBM('katarzyna')}
+            >
+              {/* Pressure Halo */}
+              <circle
+                cx="16"
+                cy="0"
+                r="24"
+                fill={tbmKatarzyna.slurryPressureBar < 2.0 ? '#ef4444' : '#f59e0b'}
+                opacity={tbmKatarzyna.status === 'drilling' ? '0.35' : '0.15'}
+                className={tbmKatarzyna.status === 'drilling' ? 'animate-pulse' : ''}
+              />
+
+              {/* TBM Shield Body Chassis */}
+              <rect
+                x="-30"
+                y="-17"
+                width="44"
+                height="34"
+                rx="4"
+                fill="url(#tbmBodyGrad)"
+                stroke={selectedTBM === 'katarzyna' ? '#fbbf24' : '#64748b'}
+                strokeWidth={selectedTBM === 'katarzyna' ? '2.5' : '1.5'}
+              />
+
+              {/* Hydraulic Thrust Jacks (cylinders) */}
+              <rect x="-24" y="-14" width="10" height="4" fill="#94a3b8" />
+              <rect x="-24" y="10" width="10" height="4" fill="#94a3b8" />
+              <rect x="-14" y="-13" width="6" height="2" fill="#cbd5e1" />
+              <rect x="-14" y="11" width="6" height="2" fill="#cbd5e1" />
+
+              {/* Muck Screw Conveyor Auger */}
+              <line x1="-8" y1="0" x2="-26" y2="6" stroke="#fbbf24" strokeWidth="2.5" />
+
+              {/* Rotating Cutterhead Disc Assembly */}
+              <g transform="translate(14, 0)">
+                <circle cx="0" cy="0" r="17" fill="url(#cutterheadGrad)" stroke="#fbbf24" strokeWidth="2" />
+                {/* Disc Cutter Teeth Spirals */}
+                <circle cx="-6" cy="-6" r="2" fill="#e2e8f0" stroke="#000" strokeWidth="0.5" />
+                <circle cx="6" cy="-6" r="2" fill="#e2e8f0" stroke="#000" strokeWidth="0.5" />
+                <circle cx="-6" cy="6" r="2" fill="#e2e8f0" stroke="#000" strokeWidth="0.5" />
+                <circle cx="6" cy="6" r="2" fill="#e2e8f0" stroke="#000" strokeWidth="0.5" />
+                <circle cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#fff" strokeWidth="1" />
+              </g>
+
+              {/* TBM Badge */}
+              <rect x="-42" y="-36" width="86" height="16" rx="4" fill="#09090b" stroke="#f59e0b" strokeWidth="1.2" />
+              <text x="-38" y="-24.5" fill="#fef08a" fontSize="8" fontWeight="bold" fontFamily="sans-serif">
+                KATARZYNA Ø13m
+              </text>
+            </g>
+
+            {/* Faustyna Secondary Tube (Single Track Ø 8.76m) */}
+            <path
+              d={`M 60 365 L ${faustynaX} ${365 - (faustynaProgressPct / 100) * 45}`}
+              fill="none"
+              stroke="#94a3b8"
+              strokeWidth="18"
+            />
+            <path
+              d={`M 60 365 L ${faustynaX} ${365 - (faustynaProgressPct / 100) * 45}`}
+              fill="none"
+              stroke="#0f172a"
+              strokeWidth="12"
+            />
+
+            {/* Faustyna TBM Shield */}
+            <g
+              id="tbm_faustyna_vector"
+              transform={`translate(${faustynaX}, ${365 - (faustynaProgressPct / 100) * 45})`}
+              className="cursor-pointer group"
+              onClick={() => onSelectTBM('faustyna')}
+            >
+              <rect
+                x="-22"
+                y="-12"
+                width="32"
+                height="24"
+                rx="3"
+                fill="#0369a1"
+                stroke={selectedTBM === 'faustyna' ? '#38bdf8' : '#0284c7'}
+                strokeWidth={selectedTBM === 'faustyna' ? '2.5' : '1.5'}
+              />
+              <circle cx="10" cy="0" r="12" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
+              <circle cx="10" cy="0" r="3" fill="#38bdf8" />
+              <rect x="-34" y="-28" width="70" height="15" rx="3" fill="#09090b" stroke="#38bdf8" strokeWidth="1" />
+              <text x="-30" y="-17.5" fill="#bae6fd" fontSize="7.5" fontWeight="bold" fontFamily="sans-serif">
+                FAUSTYNA Ø8.7m
+              </text>
+            </g>
+          </svg>
+        ) : (
+          /* URBAN PLAN 2D GIS VECTOR MAP */
+          <svg
+            viewBox="0 0 1000 440"
+            className="w-full h-full min-w-[760px] select-none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <pattern id="urbanGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#334155" strokeWidth="0.6" opacity="0.25" />
+              </pattern>
+            </defs>
+
+            {/* Map Baseplate */}
+            <rect x="0" y="0" width="1000" height="440" fill="#0b0f19" />
+            <rect x="0" y="0" width="1000" height="440" fill="url(#urbanGrid)" />
+
+            {/* City Districts Shading */}
+            <path d="M 50 50 L 320 50 L 320 380 L 50 380 Z" fill="#1e293b" opacity="0.2" />
+            <text x="70" y="80" fill="#64748b" fontSize="12" fontWeight="bold" fontFamily="monospace">DZIELNICA POLESIE</text>
+
+            <path d="M 340 50 L 950 50 L 950 380 L 340 380 Z" fill="#1e293b" opacity="0.3" />
+            <text x="560" y="80" fill="#64748b" fontSize="12" fontWeight="bold" fontFamily="monospace">ŚRÓDMIEŚCIE ŁODZI</text>
+
+            {/* Underground Tunnel Track Corridor Projection (Cyan Glowing dashed vector) */}
+            <path
+              d="M 120 320 Q 300 240, 520 220 T 920 180"
+              fill="none"
+              stroke="#06b6d4"
+              strokeWidth="8"
+              opacity="0.3"
+            />
+            <path
+              d="M 120 320 Q 300 240, 520 220 T 920 180"
+              fill="none"
+              stroke="#22d3ee"
               strokeWidth="2.5"
+              strokeDasharray="6 4"
             />
-            <text x="8" y="22" fill="#f0f9ff" fontSize="9" fontWeight="bold">ŁÓDŹ FABRYCZNA</text>
-            <text x="8" y="34" fill="#bae6fd" fontSize="6">Główny Węzeł Podziemny</text>
-          </g>
 
-          {/* 4. TUNNEL TUBES */}
-          <path
-            d={`M 160 270 Q ${160 + (katarzynaX - 160) * 0.5} ${265} ${katarzynaX} ${272}`}
-            fill="none"
-            stroke="#d4d4d8"
-            strokeWidth="26"
-            strokeLinecap="butt"
-          />
-          <path
-            d={`M 160 270 Q ${160 + (katarzynaX - 160) * 0.5} ${265} ${katarzynaX} ${272}`}
-            fill="none"
-            stroke="#171717"
-            strokeWidth="20"
-            strokeLinecap="butt"
-          />
-          <path
-            d={`M 160 268 Q ${160 + (katarzynaX - 160) * 0.5} ${263} ${katarzynaX} ${270}`}
-            fill="none"
-            stroke="#f59e0b"
-            strokeWidth="1.5"
-            strokeDasharray="3 2"
-          />
+            {/* Street Grid Arteries (Interactive Clickable Corridors) */}
+            {state.streets.map((st, i) => {
+              // Layout coordinates for Łódź major streets
+              const coords: Record<string, { x1: number; y1: number; x2: number; y2: number }> = {
+                zielona_zachodnia: { x1: 520, y1: 50, x2: 520, y2: 380 },
+                piotrkowska_deptak: { x1: 640, y1: 50, x2: 640, y2: 380 },
+                kosciuszki_al: { x1: 580, y1: 50, x2: 580, y2: 380 },
+                gdanska_przystanek: { x1: 440, y1: 50, x2: 440, y2: 380 },
+                kilinskiego_arteria: { x1: 760, y1: 50, x2: 760, y2: 380 },
+                kasprzaka_drewnowska: { x1: 240, y1: 50, x2: 240, y2: 380 },
+              };
 
-          {/* 5. TBM KATARZYNA */}
-          <g
-            id="tbm_katarzyna_group"
-            transform={`translate(${katarzynaX}, 272)`}
-            className="cursor-pointer"
-            onClick={() => onSelectTBM('katarzyna')}
-          >
-            <circle
-              cx="14"
-              cy="0"
-              r="22"
-              fill={tbmKatarzyna.slurryPressureBar < 2.0 ? '#ef4444' : '#f59e0b'}
-              opacity="0.25"
-              className={tbmKatarzyna.status === 'drilling' ? 'animate-pulse' : ''}
-            />
-            <rect
-              x="-24"
-              y="-15"
-              width="36"
-              height="30"
-              rx="3"
-              fill={selectedTBM === 'katarzyna' ? '#ea580c' : '#d97706'}
-              stroke="#fbbf24"
-              strokeWidth={selectedTBM === 'katarzyna' ? '2.5' : '1.5'}
-            />
-            <g transform="translate(12, 0)">
-              <circle cx="0" cy="0" r="15" fill="#171717" stroke="#f59e0b" strokeWidth="2" />
-              <line x1="-14" y1="0" x2="14" y2="0" stroke="#f59e0b" strokeWidth="2" />
-              <line x1="0" y1="-14" x2="0" y2="14" stroke="#f59e0b" strokeWidth="2" />
-              <circle cx="0" cy="0" r="4" fill="#ef4444" />
+              const c = coords[st.id] || { x1: 200 + i * 100, y1: 60, x2: 200 + i * 100, y2: 380 };
+              const isRisky = st.mode === 'risky_open_corridor';
+              const isPolice = st.mode === 'police_patrol_detour';
+              const isClosed = st.mode === 'full_detour';
+
+              const strokeColor = isRisky
+                ? '#ef4444'
+                : isPolice
+                ? '#3b82f6'
+                : isClosed
+                ? '#dc2626'
+                : st.congestionPercent > 70
+                ? '#f97316'
+                : '#475569';
+
+              return (
+                <g
+                  key={st.id}
+                  className="cursor-pointer group"
+                  onClick={() => handleStreetClick(st.id)}
+                >
+                  {/* Street Corridor Line */}
+                  <line
+                    x1={c.x1}
+                    y1={c.y1}
+                    x2={c.x2}
+                    y2={c.y2}
+                    stroke={strokeColor}
+                    strokeWidth={isRisky || isPolice ? "14" : "10"}
+                    strokeLinecap="round"
+                    opacity={0.85}
+                  />
+                  <line
+                    x1={c.x1}
+                    y1={c.y1}
+                    x2={c.x2}
+                    y2={c.y2}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 6"
+                    opacity={0.6}
+                  />
+
+                  {/* Street Label Badge */}
+                  <rect
+                    x={c.x1 - 45}
+                    y={c.y1 + 25 + (i % 2) * 20}
+                    width="90"
+                    height="18"
+                    rx="4"
+                    fill="#09090b"
+                    stroke={strokeColor}
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x={c.x1}
+                    y={c.y1 + 37 + (i % 2) * 20}
+                    textAnchor="middle"
+                    fill="#f8fafc"
+                    fontSize="7.5"
+                    fontWeight="bold"
+                    fontFamily="sans-serif"
+                  >
+                    {st.name.split('(')[0]}
+                  </text>
+
+                  {/* Risk / Police Status Markers */}
+                  {isRisky && (
+                    <g transform={`translate(${c.x1 - 10}, ${c.y1 + 90})`}>
+                      <circle cx="10" cy="10" r="12" fill="#ef4444" opacity="0.3" className="animate-ping" />
+                      <circle cx="10" cy="10" r="8" fill="#ef4444" />
+                      <text x="10" y="13" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="bold">!</text>
+                    </g>
+                  )}
+
+                  {isPolice && (
+                    <g transform={`translate(${c.x1 - 10}, ${c.y1 + 90})`}>
+                      <circle cx="10" cy="10" r="12" fill="#3b82f6" opacity="0.4" className="animate-ping" />
+                      <rect x="0" y="2" width="20" height="12" rx="2" fill="#1e3a8a" stroke="#60a5fa" />
+                      <text x="10" y="11" textAnchor="middle" fill="#fff" fontSize="6" fontWeight="bold">POL</text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+
+            {/* Horizontal Cross-Streets (Zielona, 1 Maja, Ogrodowa) */}
+            <line x1="100" y1="210" x2="900" y2="210" stroke="#64748b" strokeWidth="8" strokeLinecap="round" opacity="0.8" />
+            <text x="120" y="204" fill="#cbd5e1" fontSize="8" fontWeight="bold">UL. ZIELONA</text>
+
+            <line x1="100" y1="140" x2="900" y2="140" stroke="#64748b" strokeWidth="8" strokeLinecap="round" opacity="0.8" />
+            <text x="120" y="134" fill="#cbd5e1" fontSize="8" fontWeight="bold">UL. 1 MAJA / OGRODOWA</text>
+
+            <line x1="100" y1="290" x2="900" y2="290" stroke="#64748b" strokeWidth="8" strokeLinecap="round" opacity="0.8" />
+            <text x="120" y="284" fill="#cbd5e1" fontSize="8" fontWeight="bold">AL. MICKIEWICZA (TRASA W-Z)</text>
+
+            {/* TBM Katarzyna Current GPS Projection Marker */}
+            <g transform={`translate(${480 + (katarzynaProgressPct / 100) * 380}, 215)`} className="cursor-pointer" onClick={() => onSelectTBM('katarzyna')}>
+              <circle cx="0" cy="0" r="16" fill="#f59e0b" opacity="0.4" className="animate-ping" />
+              <circle cx="0" cy="0" r="10" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+              <rect x="-35" y="-28" width="70" height="15" rx="3" fill="#09090b" stroke="#f59e0b" />
+              <text x="0" y="-18" textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontWeight="bold">KATARZYNA</text>
             </g>
-            <rect x="-38" y="-32" width="76" height="15" rx="3" fill="#09090b" stroke="#f59e0b" strokeWidth="1" />
-            <text x="-34" y="-21" fill="#fef08a" fontSize="8" fontWeight="bold" fontFamily="sans-serif">
-              KATARZYNA Ø13m
-            </text>
-          </g>
 
-          {/* 6. FAUSTYNA */}
-          <path
-            d={`M 60 360 L ${faustynaX} ${360 - (faustynaProgressPct / 100) * 40}`}
-            fill="none"
-            stroke="#cbd5e1"
-            strokeWidth="16"
-          />
-          <path
-            d={`M 60 360 L ${faustynaX} ${360 - (faustynaProgressPct / 100) * 40}`}
-            fill="none"
-            stroke="#09090b"
-            strokeWidth="11"
-          />
-          <g
-            id="tbm_faustyna_group"
-            transform={`translate(${faustynaX}, ${360 - (faustynaProgressPct / 100) * 40})`}
-            className="cursor-pointer"
-            onClick={() => onSelectTBM('faustyna')}
-          >
-            <rect
-              x="-18"
-              y="-10"
-              width="26"
-              height="20"
-              rx="2"
-              fill={selectedTBM === 'faustyna' ? '#0284c7' : '#0369a1'}
-              stroke="#38bdf8"
-              strokeWidth={selectedTBM === 'faustyna' ? '2.5' : '1.5'}
-            />
-            <circle cx="8" cy="0" r="10" fill="#171717" stroke="#38bdf8" strokeWidth="1.5" />
-            <rect x="-30" y="-24" width="60" height="13" rx="2" fill="#09090b" stroke="#38bdf8" strokeWidth="1" />
-            <text x="-26" y="-14" fill="#bae6fd" fontSize="7" fontWeight="bold" fontFamily="sans-serif">
-              FAUSTYNA Ø8.7m
-            </text>
-          </g>
-        </svg>
+            {/* Station Pins */}
+            <g transform="translate(380, 140)">
+              <rect x="-25" y="-22" width="50" height="16" rx="3" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.2" />
+              <text x="0" y="-11" textAnchor="middle" fill="#c7d2fe" fontSize="7" fontWeight="bold">POLESIE</text>
+            </g>
+            <g transform="translate(680, 210)">
+              <rect x="-32" y="-22" width="64" height="16" rx="3" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.2" />
+              <text x="0" y="-11" textAnchor="middle" fill="#c7d2fe" fontSize="7" fontWeight="bold">ŚRÓDMIEŚCIE</text>
+            </g>
+            <g transform="translate(900, 180)">
+              <rect x="-35" y="-22" width="70" height="16" rx="3" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="1.5" />
+              <text x="0" y="-11" textAnchor="middle" fill="#bae6fd" fontSize="7" fontWeight="bold">FABRYCZNA</text>
+            </g>
+          </svg>
+        )}
       </div>
 
       {/* Quick TBM Switcher */}
@@ -581,7 +904,7 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
             </span>
           </div>
           <span className="text-[11px] font-mono text-amber-400/90 hidden sm:inline">
-            🔍 Kliknij dowolną kartę, aby otworzyć historię obiektu, rok budowy i wzmocnić fundamenty
+            🔍 Kliknij dowolną kartę, aby poznać rok budowy, historię i wzmocnić fundamenty
           </span>
         </div>
 

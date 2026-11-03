@@ -18,6 +18,8 @@ export interface TechUpgrade {
   costPLN: number;
   durationDays: number;
   progressDays: number;
+  durationMinutes: number; // Scaled to minutes / hours of gameplay
+  progressMinutes: number;
   status: 'locked' | 'available' | 'researching' | 'completed';
   description: string;
   benefitsSummary: string;
@@ -29,6 +31,7 @@ export interface TechUpgrade {
     dailyCostReductionPct?: number;
     maintenanceCostReductionPct?: number;
     subsidenceRiskReductionPct?: number;
+    catastropheRiskReductionPct?: number;
   };
 }
 
@@ -75,6 +78,12 @@ export interface TBMState {
   soilExtractedTons: number;
   currentStratum: 'sandy_clay' | 'glacial_gravel' | 'dense_clay' | 'boulder_cluster' | 'groundwater_fault';
   stationPassed: string[];
+  // Advanced Machine Controls requested by user:
+  foamInjectionActive: boolean;
+  foamRateLitersMin: number; // 0 to 120 L/min conditioning
+  groutPressureBar: number; // 1.5 to 5.0 bar tail void grouting behind rings
+  hyperbaricMode: boolean; // compressed air inspection
+  torqueMode: 'cruise' | 'high_torque'; // gear selection
 }
 
 export interface StreetCorridor {
@@ -83,10 +92,11 @@ export interface StreetCorridor {
   surfaceArea: string;
   connectedStation: string;
   congestionPercent: number;
-  mode: 'normal' | 'lane_reduction' | 'tram_bypass_zlines' | 'full_detour' | 'logistics_priority';
+  mode: 'normal' | 'lane_reduction' | 'tram_bypass_zlines' | 'full_detour' | 'logistics_priority' | 'police_patrol_detour' | 'risky_open_corridor';
   detourCostPerDay: number;
   commuterSatisfaction: number;
   riskOfSubsidence: number;
+  collapseRiskPercent?: number; // active especially in risky_open_corridor
 }
 
 export interface BuildingInfo {
@@ -177,12 +187,19 @@ export interface LogMessage {
   timestamp: string;
 }
 
+export interface DeferredEvent {
+  event: DynamicEvent;
+  deferredMinutesLeft: number; // starts at 10.0, counts down to 0
+  minutesDeferred: number; // elapsed minutes, +10% penalty per minute deferred
+}
+
 export interface GameState {
   status: GameStateStatus;
   gameOverReason?: GameOverReason;
   day: number;
   maxDays: number;
   speed: GameSpeed;
+  gameTimeMinutes: number; // total elapsed game minutes
   budgetPLN: number;
   dailyOperatingCostPLN: number;
   publicTrustPercent: number;
@@ -198,6 +215,10 @@ export interface GameState {
   sideJobs: SideJob[];
   techTree: TechUpgrade[];
   activeEvent: DynamicEvent | null;
+  deferredEvents: DeferredEvent[]; // Postponable incidents queue (max 10 min)
+  isPlanningMode: boolean; // paused modal closed to allow planning before unpausing
+  transitionSecondsRemaining: number; // 1-minute (60s) settings transition time when resuming
+  roadCatastropheOccurred: boolean;
   milestones: Milestone[];
   logs: LogMessage[];
   totalSideIncomePLN: number;
