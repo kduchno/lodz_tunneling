@@ -1,0 +1,6 @@
+{
+  "name": "Podziemna Łódź: Tunnel Simulator",
+  "description": "Logistics and engineering strategy game based on the real Łódź railway tunnel mega-project. Manage TBMs Katarzyna & Faustyna, urban traffic detours, citizen complaints, and side engineering jobs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
