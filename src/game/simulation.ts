@@ -20,7 +20,7 @@ import {
   TechUpgrade,
 } from './types';
 
-export const INITIAL_BUDGET_PLN = 145_000_000;
+export const INITIAL_BUDGET_PLN = 115_000_000;
 export const MAX_DAYS = 180;
 export const BONES_THRESHOLD = 12;
 
@@ -862,65 +862,65 @@ export function createInitialDistrictAchievements(): DistrictAchievement[] {
       districtName: 'Bałuty',
       title: 'Mistrz Bałut: Odporność Famuł',
       description: 'Zabezpiecz robotnicze kamienice i zneutralizuj podziemne zagrożenia na Żubardziu i Bałutach.',
-      requirementText: 'Zabezpiecz co najmniej 2 kamienice lub opanuj problem plagi gryzoni na Żubardziu.',
+      requirementText: 'Wzmocnij fundamenty min. 5 zabytków i opanuj plagę gryzoni na Żubardziu.',
       unlocked: savedUnlocked.includes('baluty'),
       statBoostLabel: '+5% do odporności kamienic na wstrząsy i osiadanie',
       boostType: 'building_stability',
       boostPercent: 5,
       progressPercent: savedUnlocked.includes('baluty') ? 100 : 0,
-      currentProgressText: savedUnlocked.includes('baluty') ? 'Ukończone (Aktywny bonus)' : '0 / 2 obiekty',
+      currentProgressText: savedUnlocked.includes('baluty') ? 'Ukończone (Aktywny bonus)' : '0 / 5 wzmocnionych kamienic',
     },
     {
       id: 'srodmiescie',
       districtName: 'Śródmieście',
       title: 'Serce Śródmieścia: Bezkolizyjny Przebój',
       description: 'Przewierć tarcze pod ul. Piotrkowską i aleją Kościuszki bez doprowadzenia do zapadliska drogowego.',
-      requirementText: 'Wydrąż ponad 1500 m Katarzyną bez wywołania katastrofy drogowej.',
+      requirementText: 'Wydrąż ponad 2200 m Katarzyną bez wywołania katastrofy i utrzymując płynność ruchu >= 70%.',
       unlocked: savedUnlocked.includes('srodmiescie'),
       statBoostLabel: '-5% do spowolnień i zatorów komunikacji miejskiej w centrum',
       boostType: 'traffic_congestion',
       boostPercent: 5,
-      progressPercent: savedUnlocked.includes('srodmiescie') ? 100 : 9,
-      currentProgressText: savedUnlocked.includes('srodmiescie') ? 'Ukończone (Aktywny bonus)' : '140 / 1500 m',
+      progressPercent: savedUnlocked.includes('srodmiescie') ? 100 : 6,
+      currentProgressText: savedUnlocked.includes('srodmiescie') ? 'Ukończone (Aktywny bonus)' : '140 / 2200 m (Płynność: 79%)',
     },
     {
       id: 'polesie',
       districtName: 'Polesie',
       title: 'Poleski Tytan: Władca Podziemi Kozin',
-      description: 'Zainstaluj ponad 300 pierścieni obudowy tubingowej w komorze rozjazdowej Koziny i stacji Polesie.',
-      requirementText: 'Zainstaluj łącznie co najmniej 300 pierścieni obudowy tunelu.',
+      description: 'Zainstaluj ponad 650 pierścieni obudowy tubingowej w komorze rozjazdowej Koziny i stacji Polesie.',
+      requirementText: 'Zainstaluj łącznie co najmniej 650 pierścieni obudowy tunelu (Katarzyna + Faustyna).',
       unlocked: savedUnlocked.includes('polesie'),
       statBoostLabel: '+5% do prędkości wiercenia TBM (Wydajność skrawania)',
       boostType: 'tbm_speed',
       boostPercent: 5,
-      progressPercent: savedUnlocked.includes('polesie') ? 100 : 77,
-      currentProgressText: savedUnlocked.includes('polesie') ? 'Ukończone (Aktywny bonus)' : '233 / 300 tubingów',
+      progressPercent: savedUnlocked.includes('polesie') ? 100 : 35,
+      currentProgressText: savedUnlocked.includes('polesie') ? 'Ukończone (Aktywny bonus)' : '233 / 650 tubingów',
     },
     {
       id: 'widzew',
       districtName: 'Widzew',
       title: 'Widzewski Logistyk: Mistrz Zaopatrzenia',
       description: 'Zrealizuj zlecenia miejskie i kontrakty infrastruktury pomocniczej dla bazy zaplecza węzła.',
-      requirementText: 'Ukończ co najmniej 4 kontrakty budżetowe lub zadania pomocy mieszkańcom.',
+      requirementText: 'Ukończ co najmniej 10 kontraktów budżetowych lub zadań pomocy mieszkańcom.',
       unlocked: savedUnlocked.includes('widzew'),
       statBoostLabel: '+5% do wypłat za wszystkie kontrakty komercyjne i zlecenia',
       boostType: 'contract_payout',
       boostPercent: 5,
       progressPercent: savedUnlocked.includes('widzew') ? 100 : 0,
-      currentProgressText: savedUnlocked.includes('widzew') ? 'Ukończone (Aktywny bonus)' : '0 / 4 zlecenia',
+      currentProgressText: savedUnlocked.includes('widzew') ? 'Ukończone (Aktywny bonus)' : '0 / 10 zleceń',
     },
     {
       id: 'gorna',
       districtName: 'Górna',
       title: 'Gospodarz Górnej: Optymalizacja Przemysłowa',
       description: 'Wprowadź innowacje przemysłowe i utrzymaj wysokie poparcie łodzian w całym mieście.',
-      requirementText: 'Zbadaj co najmniej 5 technologii B+R i utrzymaj zaufanie mieszkańców na min. 75%.',
+      requirementText: 'Zbadaj min. 10 technologii B+R, przetrwaj 30 dni z zaufaniem >= 80% i budżetem >= 15 mln PLN.',
       unlocked: savedUnlocked.includes('gorna'),
       statBoostLabel: '-5% do dziennych kosztów operacyjnych megaprojektu',
       boostType: 'daily_operating_cost',
       boostPercent: 5,
-      progressPercent: savedUnlocked.includes('gorna') ? 100 : 20,
-      currentProgressText: savedUnlocked.includes('gorna') ? 'Ukończone (Aktywny bonus)' : '0 / 5 badań B+R (Zaufanie: 82%)',
+      progressPercent: savedUnlocked.includes('gorna') ? 100 : 10,
+      currentProgressText: savedUnlocked.includes('gorna') ? 'Ukończone (Aktywny bonus)' : '0 / 10 badań B+R (Dzień: 1/30)',
     },
   ];
 }
@@ -1076,8 +1076,8 @@ export function createInitialGameState(): GameState {
     speed: 1,
     gameTimeMinutes: 0,
     budgetPLN: INITIAL_BUDGET_PLN,
-    dailyOperatingCostPLN: 185_000,
-    publicTrustPercent: 82,
+    dailyOperatingCostPLN: 265_000,
+    publicTrustPercent: 80,
     structuralIntegrityPercent: 96,
     trafficFlowPercent: 79,
     tbmKatarzyna: katarzyna,
@@ -1978,36 +1978,42 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
 
     switch (ach.id) {
       case 'baluty': {
-        const protectedCount = state.buildings.filter((b) => b.underpinningReinforced).length;
+        const reinforcedCount = state.buildings.filter((b) => b.underpinningReinforced).length;
         const verminHandled = state.zubardzRatEventCount >= 1;
-        unlocked = verminHandled || protectedCount >= 2;
-        progressPercent = Math.min(100, Math.round((Math.max(verminHandled ? 2 : 0, protectedCount) / 2) * 100));
-        currentProgressText = verminHandled ? 'Gryzonie zneutralizowane' : `${protectedCount} / 2 kamienice wzmocnione`;
+        unlocked = verminHandled && reinforcedCount >= 5;
+        const sub1 = Math.min(5, reinforcedCount) / 5;
+        const sub2 = verminHandled ? 1 : 0;
+        progressPercent = Math.min(100, Math.round((sub1 * 0.7 + sub2 * 0.3) * 100));
+        currentProgressText = `${reinforcedCount} / 5 kamienic, gryzonie: ${verminHandled ? 'zneutralizowane' : 'oczekiwanie'}`;
         break;
       }
       case 'srodmiescie': {
-        unlocked = katarzynaCurrentDist >= 1500 && !roadCatastropheOccurred;
-        progressPercent = Math.min(100, Math.round((katarzynaCurrentDist / 1500) * 100));
-        currentProgressText = `${Math.floor(katarzynaCurrentDist)} / 1500 m${roadCatastropheOccurred ? ' (Zapadlisko!)' : ''}`;
+        unlocked = katarzynaCurrentDist >= 2200 && !roadCatastropheOccurred && overallTrafficFlow >= 70;
+        const distPct = Math.min(1, katarzynaCurrentDist / 2200);
+        const flowPct = overallTrafficFlow >= 70 ? 1 : overallTrafficFlow / 70;
+        progressPercent = Math.min(100, Math.round((distPct * 0.7 + flowPct * 0.3) * 100));
+        currentProgressText = `${Math.floor(katarzynaCurrentDist)} / 2200 m (Płynność: ${overallTrafficFlow}%${roadCatastropheOccurred ? ', zapadlisko!' : ''})`;
         break;
       }
       case 'polesie': {
-        unlocked = totalRingsInstalled >= 300;
-        progressPercent = Math.min(100, Math.round((totalRingsInstalled / 300) * 100));
-        currentProgressText = `${totalRingsInstalled} / 300 pierścieni`;
+        unlocked = totalRingsInstalled >= 650;
+        progressPercent = Math.min(100, Math.round((totalRingsInstalled / 650) * 100));
+        currentProgressText = `${totalRingsInstalled} / 650 pierścieni`;
         break;
       }
       case 'widzew': {
-        unlocked = totalCompletedContracts >= 4;
-        progressPercent = Math.min(100, Math.round((totalCompletedContracts / 4) * 100));
-        currentProgressText = `${totalCompletedContracts} / 4 zlecenia`;
+        unlocked = totalCompletedContracts >= 10;
+        progressPercent = Math.min(100, Math.round((totalCompletedContracts / 10) * 100));
+        currentProgressText = `${totalCompletedContracts} / 10 zleceń`;
         break;
       }
       case 'gorna': {
-        unlocked = completedTechCount >= 5 && newTrust >= 75;
-        const techPart = Math.min(5, completedTechCount);
-        progressPercent = Math.min(100, Math.round(((techPart / 5) * 0.7 + (newTrust >= 75 ? 0.3 : (newTrust / 75) * 0.3)) * 100));
-        currentProgressText = `${completedTechCount} / 5 badań B+R (Zaufanie: ${Math.round(newTrust)}%)`;
+        unlocked = completedTechCount >= 10 && nextDay >= 30 && newTrust >= 80 && newBudget >= 15_000_000;
+        const techPart = Math.min(10, completedTechCount) / 10;
+        const dayPart = Math.min(30, nextDay) / 30;
+        const trustPart = newTrust >= 80 ? 1 : newTrust / 80;
+        progressPercent = Math.min(100, Math.round((techPart * 0.4 + dayPart * 0.3 + trustPart * 0.3) * 100));
+        currentProgressText = `${completedTechCount}/10 B+R, Dzień ${Math.floor(nextDay)}/30, Zaufanie: ${Math.round(newTrust)}%`;
         break;
       }
     }

@@ -37,6 +37,7 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
   onSelectBuilding,
 }) => {
   const [viewMode, setViewMode] = useState<'cross_section' | 'urban_plan'>('cross_section');
+  const [tbmFilter, setTbmFilter] = useState<'all' | 'katarzyna' | 'faustyna'>('all');
 
   const { tbmKatarzyna, tbmFaustyna } = state;
 
@@ -67,21 +68,66 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
   return (
     <div className="relative w-full bg-neutral-950 border border-neutral-800 rounded-xl overflow-hidden shadow-2xl flex flex-col">
       {/* Top Map View Controls & Mode Toggle */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 text-xs gap-2">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-amber-400" />
           <span className="font-tech font-bold tracking-wider text-neutral-100 uppercase">
             {viewMode === 'cross_section'
               ? 'Przekrój Inżynieryjny 2D · Geologia & Zabytki Łodzi'
-              : 'Wektorowy Plan Miasta GIS · Ulice, Objazdy & Tarcze TBM'}
+              : 'Wektorowy Plan Miasta GIS · Ulice, Objazdy & Obie Tarcze TBM'}
           </span>
           <span className="text-neutral-600 hidden md:inline">|</span>
           <span className="text-[11px] text-amber-400/90 hidden md:inline font-mono">
-            💡 {viewMode === 'cross_section' ? 'Kliknij budynek lub tarczę TBM, aby sprawdzić stan' : 'Kliknij arterię, aby zmodyfikować tryb ruchu lub wysłać policję'}
+            💡 {viewMode === 'cross_section' ? 'Kliknij budynek lub tarczę TBM, aby sprawdzić stan' : 'Na planie GIS widoczne są obie tarcze: Katarzyna i Faustyna'}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* TBM Filter (All / Katarzyna / Faustyna) */}
+          <div className="flex items-center bg-neutral-950 rounded-lg border border-neutral-800 p-0.5 text-[11px] font-mono">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setTbmFilter('all');
+              }}
+              className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                tbmFilter === 'all' ? 'bg-neutral-800 text-amber-400 font-bold' : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              Wszystkie (2)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setTbmFilter('katarzyna');
+                onSelectTBM('katarzyna');
+              }}
+              className={`px-2 py-1 rounded transition-colors cursor-pointer flex items-center gap-1 ${
+                tbmFilter === 'katarzyna' ? 'bg-amber-500 text-neutral-950 font-bold' : 'text-amber-400/80 hover:text-amber-300'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              Katarzyna
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setTbmFilter('faustyna');
+                onSelectTBM('faustyna');
+              }}
+              className={`px-2 py-1 rounded transition-colors cursor-pointer flex items-center gap-1 ${
+                tbmFilter === 'faustyna' ? 'bg-cyan-500 text-neutral-950 font-bold' : 'text-cyan-400/80 hover:text-cyan-300'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+              Faustyna
+            </button>
+          </div>
+
+          {/* Mode Switcher */}
           <button
             type="button"
             onClick={() => {
@@ -666,20 +712,56 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
             <path d="M 340 50 L 950 50 L 950 380 L 340 380 Z" fill="#1e293b" opacity="0.3" />
             <text x="560" y="80" fill="#64748b" fontSize="12" fontWeight="bold" fontFamily="monospace">ŚRÓDMIEŚCIE ŁODZI</text>
 
-            {/* Underground Tunnel Track Corridor Projection (Cyan Glowing dashed vector) */}
+            {/* 1. TUNNEL ALIGNMENTS & UNDERGROUND PROJECTIONS */}
+            {/* Faustyna Branch 1 to Łódź Kaliska (South-West) */}
             <path
-              d="M 120 320 Q 300 240, 520 220 T 920 180"
+              d="M 180 190 Q 140 260 90 350"
               fill="none"
-              stroke="#06b6d4"
-              strokeWidth="8"
-              opacity="0.3"
+              stroke="#0284c7"
+              strokeWidth="6"
+              opacity={tbmFilter === 'katarzyna' ? '0.2' : '0.4'}
             />
             <path
-              d="M 120 320 Q 300 240, 520 220 T 920 180"
+              d="M 180 190 Q 140 260 90 350"
               fill="none"
-              stroke="#22d3ee"
+              stroke="#38bdf8"
+              strokeWidth="2"
+              strokeDasharray="4 3"
+              opacity={tbmFilter === 'katarzyna' ? '0.25' : '0.8'}
+            />
+
+            {/* Faustyna Branch 2 to Łódź Żabieniec (North-West) */}
+            <path
+              d="M 180 190 Q 130 130 90 75"
+              fill="none"
+              stroke="#0284c7"
+              strokeWidth="4"
+              opacity={tbmFilter === 'katarzyna' ? '0.15' : '0.35'}
+            />
+            <path
+              d="M 180 190 Q 130 130 90 75"
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+              opacity={tbmFilter === 'katarzyna' ? '0.2' : '0.7'}
+            />
+
+            {/* Katarzyna Main Double-Track Tunnel Alignment (Koziny -> Polesie -> Śródmieście -> Fabryczna) */}
+            <path
+              d="M 180 190 Q 280 170 380 160 T 680 210 T 900 180"
+              fill="none"
+              stroke="#f59e0b"
+              strokeWidth="8"
+              opacity={tbmFilter === 'faustyna' ? '0.2' : '0.35'}
+            />
+            <path
+              d="M 180 190 Q 280 170 380 160 T 680 210 T 900 180"
+              fill="none"
+              stroke="#fbbf24"
               strokeWidth="2.5"
               strokeDasharray="6 4"
+              opacity={tbmFilter === 'faustyna' ? '0.25' : '0.9'}
             />
 
             {/* Street Grid Arteries (Interactive Clickable Corridors) */}
@@ -790,23 +872,100 @@ export const TunnelMapView: React.FC<TunnelMapViewProps> = ({
             <line x1="100" y1="290" x2="900" y2="290" stroke="#64748b" strokeWidth="8" strokeLinecap="round" opacity="0.8" />
             <text x="120" y="284" fill="#cbd5e1" fontSize="8" fontWeight="bold">AL. MICKIEWICZA (TRASA W-Z)</text>
 
-            {/* TBM Katarzyna Current GPS Projection Marker */}
-            <g transform={`translate(${480 + (katarzynaProgressPct / 100) * 380}, 215)`} className="cursor-pointer" onClick={() => onSelectTBM('katarzyna')}>
-              <circle cx="0" cy="0" r="16" fill="#f59e0b" opacity="0.4" className="animate-ping" />
-              <circle cx="0" cy="0" r="10" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
-              <rect x="-35" y="-28" width="70" height="15" rx="3" fill="#09090b" stroke="#f59e0b" />
-              <text x="0" y="-18" textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontWeight="bold">KATARZYNA</text>
+            {/* TBM 1: KATARZYNA Current GPS Projection Marker */}
+            {(() => {
+              const katX = 180 + (katarzynaProgressPct / 100) * 720;
+              const katY = 190 + Math.sin((katarzynaProgressPct / 100) * Math.PI) * 20;
+              const isSelected = selectedTBM === 'katarzyna';
+              const isDimmed = tbmFilter === 'faustyna';
+
+              return (
+                <g
+                  transform={`translate(${katX}, ${katY})`}
+                  className="cursor-pointer group"
+                  opacity={isDimmed ? 0.25 : 1}
+                  onClick={() => {
+                    sound.playClick();
+                    onSelectTBM('katarzyna');
+                  }}
+                >
+                  <circle cx="0" cy="0" r={isSelected ? "22" : "16"} fill="#f59e0b" opacity="0.4" className="animate-ping" />
+                  <circle cx="0" cy="0" r="12" fill="#d97706" stroke="#ffffff" strokeWidth="2.5" />
+                  <circle cx="0" cy="0" r="4" fill="#fef08a" />
+                  <rect x="-42" y="-34" width="84" height="18" rx="4" fill="#09090b" stroke={isSelected ? "#fbbf24" : "#f59e0b"} strokeWidth={isSelected ? "2" : "1.2"} />
+                  <text x="0" y="-22" textAnchor="middle" fill="#fbbf24" fontSize="8" fontWeight="bold" fontFamily="monospace">
+                    KATARZYNA Ø13m
+                  </text>
+                  <text x="0" y="25" textAnchor="middle" fill="#fde68a" fontSize="7.5" fontWeight="bold" fontFamily="monospace">
+                    {Math.round(tbmKatarzyna.currentDistanceMeters)}m ({Math.round(katarzynaProgressPct)}%)
+                  </text>
+                </g>
+              );
+            })()}
+
+            {/* TBM 2: FAUSTYNA Current GPS Projection Marker */}
+            {(() => {
+              const fauX = 180 - (faustynaProgressPct / 100) * 90;
+              const fauY = 190 + (faustynaProgressPct / 100) * 160;
+              const isSelected = selectedTBM === 'faustyna';
+              const isDimmed = tbmFilter === 'katarzyna';
+
+              return (
+                <g
+                  transform={`translate(${fauX}, ${fauY})`}
+                  className="cursor-pointer group"
+                  opacity={isDimmed ? 0.25 : 1}
+                  onClick={() => {
+                    sound.playClick();
+                    onSelectTBM('faustyna');
+                  }}
+                >
+                  <circle cx="0" cy="0" r={isSelected ? "20" : "15"} fill="#06b6d4" opacity="0.4" className="animate-ping" />
+                  <circle cx="0" cy="0" r="10" fill="#0284c7" stroke="#ffffff" strokeWidth="2" />
+                  <circle cx="0" cy="0" r="3.5" fill="#bae6fd" />
+                  <rect x="-38" y="-32" width="76" height="18" rx="4" fill="#09090b" stroke={isSelected ? "#38bdf8" : "#0284c7"} strokeWidth={isSelected ? "2" : "1.2"} />
+                  <text x="0" y="-20" textAnchor="middle" fill="#38bdf8" fontSize="8" fontWeight="bold" fontFamily="monospace">
+                    FAUSTYNA Ø8.7m
+                  </text>
+                  <text x="0" y="24" textAnchor="middle" fill="#bae6fd" fontSize="7.5" fontWeight="bold" fontFamily="monospace">
+                    {Math.round(tbmFaustyna.currentDistanceMeters)}m ({Math.round(faustynaProgressPct)}%)
+                  </text>
+                </g>
+              );
+            })()}
+
+            {/* Station and Chamber Pins */}
+            {/* 1. Komora Rozjazdowa Koziny */}
+            <g transform="translate(180, 190)">
+              <rect x="-35" y="-22" width="70" height="16" rx="3" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.2" />
+              <text x="0" y="-11" textAnchor="middle" fill="#e0e7ff" fontSize="7" fontWeight="bold">KOMORA KOZINY</text>
             </g>
 
-            {/* Station Pins */}
-            <g transform="translate(380, 140)">
+            {/* 2. Stacja Łódź Kaliska */}
+            <g transform="translate(90, 350)">
+              <rect x="-32" y="-22" width="64" height="16" rx="3" fill="#065f46" stroke="#34d399" strokeWidth="1.2" />
+              <text x="0" y="-11" textAnchor="middle" fill="#d1fae5" fontSize="7" fontWeight="bold">ŁÓDŹ KALISKA</text>
+            </g>
+
+            {/* 3. Stacja Łódź Żabieniec */}
+            <g transform="translate(90, 75)">
+              <rect x="-35" y="-22" width="70" height="16" rx="3" fill="#065f46" stroke="#34d399" strokeWidth="1.2" />
+              <text x="0" y="-11" textAnchor="middle" fill="#d1fae5" fontSize="7" fontWeight="bold">ŁÓDŹ ŻABIENIEC</text>
+            </g>
+
+            {/* 4. Przystanek Łódź Polesie */}
+            <g transform="translate(380, 160)">
               <rect x="-25" y="-22" width="50" height="16" rx="3" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.2" />
               <text x="0" y="-11" textAnchor="middle" fill="#c7d2fe" fontSize="7" fontWeight="bold">POLESIE</text>
             </g>
+
+            {/* 5. Przystanek Łódź Śródmieście */}
             <g transform="translate(680, 210)">
               <rect x="-32" y="-22" width="64" height="16" rx="3" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.2" />
               <text x="0" y="-11" textAnchor="middle" fill="#c7d2fe" fontSize="7" fontWeight="bold">ŚRÓDMIEŚCIE</text>
             </g>
+
+            {/* 6. Stacja Główna Łódź Fabryczna */}
             <g transform="translate(900, 180)">
               <rect x="-35" y="-22" width="70" height="16" rx="3" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="1.5" />
               <text x="0" y="-11" textAnchor="middle" fill="#bae6fd" fontSize="7" fontWeight="bold">FABRYCZNA</text>

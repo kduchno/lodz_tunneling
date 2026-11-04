@@ -4,19 +4,21 @@
  */
 
 import React, { useEffect } from 'react';
-import { ArrowRight, ShieldAlert, Award, Compass, HardHat, TrainFront } from 'lucide-react';
+import { ArrowRight, ShieldAlert, Award, Compass, HardHat, TrainFront, HardDrive } from 'lucide-react';
 import { sound } from '../game/audio';
 
 interface TitleScreenProps {
   onStart: () => void;
   goldenShieldShards?: number;
   unlockedAchievementsCount?: number;
+  onOpenSaveLoad?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   onStart,
   goldenShieldShards = 0,
   unlockedAchievementsCount = 0,
+  onOpenSaveLoad,
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -173,16 +175,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         )}
 
-        {/* Primary Start CTA Button */}
-        <button
-          type="button"
-          data-start="true"
-          onClick={handleStartClick}
-          className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 font-bold text-lg font-tech rounded-lg shadow-xl shadow-amber-500/20 hover:shadow-amber-500/40 active:scale-95 transition-all cursor-pointer"
-        >
-          <span>ROZPOCZNIJ PRACE GÓRNICZE</span>
-          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-        </button>
+        {/* Primary Action Buttons */}
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <button
+            type="button"
+            data-start="true"
+            onClick={handleStartClick}
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 font-bold text-lg font-tech rounded-lg shadow-xl shadow-amber-500/20 hover:shadow-amber-500/40 active:scale-95 transition-all cursor-pointer"
+          >
+            <span>ROZPOCZNIJ PRACE GÓRNICZE</span>
+            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+          </button>
+
+          {onOpenSaveLoad && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenSaveLoad();
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-cyan-500 text-neutral-200 hover:text-cyan-400 font-mono text-sm rounded-lg transition-all cursor-pointer"
+            >
+              <HardDrive className="w-4 h-4 text-cyan-400" />
+              <span>WCZYTAJ ZAPIS Z DYSKU (.JSON)</span>
+            </button>
+          )}
+        </div>
 
         <div className="mt-4 text-xs text-neutral-500 font-mono">
           Naciśnij <kbd className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">Enter</kbd> lub <kbd className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">Spacja</kbd> aby rozpocząć

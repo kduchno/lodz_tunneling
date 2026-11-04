@@ -275,3 +275,42 @@ test('resetGame preserves existing shards without awarding a new one', () => {
   assert.equal(reset.goldenShieldShards, 2);
   assert.equal(reset.status, 'playing');
 });
+
+test('save and load state serializes and deserializes accurately with JSON', () => {
+  const state = createInitialGameState();
+  state.day = 14.5;
+  state.budgetPLN = 95_400_000;
+  state.tbmKatarzyna.currentDistanceMeters = 720;
+  state.tbmFaustyna.currentDistanceMeters = 410;
+  state.goldenShieldShards = 3;
+
+  const jsonExport = JSON.stringify(state);
+  assert.ok(jsonExport.length > 500);
+
+  const restored = JSON.parse(jsonExport);
+  assert.equal(restored.day, 14.5);
+  assert.equal(restored.budgetPLN, 95_400_000);
+  assert.equal(restored.tbmKatarzyna.currentDistanceMeters, 720);
+  assert.equal(restored.tbmFaustyna.currentDistanceMeters, 410);
+  assert.equal(restored.goldenShieldShards, 3);
+  assert.equal(restored.buildings.length, 8);
+  assert.equal(restored.districtAchievements.length, 5);
+});
+
+test('difficulty is tuned to higher challenge: tighter starting budget and demanding requirements', () => {
+  const state = createInitialGameState();
+  assert.equal(state.budgetPLN, 115_000_000, 'Starting budget is tightened to 115M PLN');
+  assert.equal(state.dailyOperatingCostPLN, 265_000, 'Daily operating cost reflects mega-project scale');
+
+  const baluty = state.districtAchievements.find((a) => a.id === 'baluty')!;
+  assert.ok(baluty.requirementText.includes('5 zabytków'), 'Bałuty requires 5 reinforced historic buildings');
+
+  const srodmiescie = state.districtAchievements.find((a) => a.id === 'srodmiescie')!;
+  assert.ok(srodmiescie.requirementText.includes('2200 m'), 'Śródmieście requires 2200m');
+
+  const polesie = state.districtAchievements.find((a) => a.id === 'polesie')!;
+  assert.ok(polesie.requirementText.includes('650 pierścieni'), 'Polesie requires 650 rings');
+
+  const widzew = state.districtAchievements.find((a) => a.id === 'widzew')!;
+  assert.ok(widzew.requirementText.includes('10 kontraktów'), 'Widzew requires 10 contracts');
+});

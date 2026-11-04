@@ -25,6 +25,7 @@ import {
   CheckCircle,
   Award,
   Shield,
+  HardDrive,
 } from 'lucide-react';
 import { GameSpeed, GameState } from '../game/types';
 import { sound } from '../game/audio';
@@ -39,6 +40,9 @@ interface HeaderHUDProps {
   onResumePlanning?: () => void;
   onOpenDeferredEvents?: () => void;
   onOpenAchievements?: () => void;
+  onOpenSaveLoad?: () => void;
+  volume?: number;
+  onSetVolume?: (vol: number) => void;
 }
 
 export const HeaderHUD: React.FC<HeaderHUDProps> = ({
@@ -51,6 +55,9 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
   onResumePlanning,
   onOpenDeferredEvents,
   onOpenAchievements,
+  onOpenSaveLoad,
+  volume = sound.volume,
+  onSetVolume,
 }) => {
   const totalMeters = Math.round(
     state.tbmKatarzyna.currentDistanceMeters + state.tbmFaustyna.currentDistanceMeters
@@ -370,13 +377,58 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
             </button>
           </div>
 
+          {/* Volume & Audio Controls (Quiet Defaults) */}
+          <div className="hidden sm:flex items-center gap-1.5 bg-neutral-950 px-2 py-1 rounded border border-neutral-800 text-[11px] font-mono">
+            <button
+              type="button"
+              onClick={onToggleMute}
+              title={isMuted ? 'Wyłącz wyciszenie' : 'Wycisz dźwięki i muzykę'}
+              className="text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+            >
+              {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-amber-400" />}
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="0.4"
+              step="0.02"
+              value={isMuted ? 0 : volume}
+              onChange={(e) => {
+                const val = parseFloat(e.target.value);
+                sound.setVolume(val);
+                if (onSetVolume) onSetVolume(val);
+              }}
+              className="w-14 h-1 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-amber-500"
+              title={`Głośność: ${Math.round((isMuted ? 0 : volume) * 200)}% (Cicha)`}
+            />
+            <span className="text-[10px] text-neutral-400 w-6 text-right">
+              {isMuted ? 'Mute' : `${Math.round(volume * 200)}%`}
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={onToggleMute}
-            className="p-1.5 rounded bg-neutral-950 border border-neutral-800 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+            className="sm:hidden p-1.5 rounded bg-neutral-950 border border-neutral-800 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
           >
             {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-amber-400" />}
           </button>
+
+          {/* Local Save / Load Disk Button */}
+          {onOpenSaveLoad && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenSaveLoad();
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-mono font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+              title="Zapisz lub wczytaj stan gry z pliku na dysku"
+            >
+              <HardDrive className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="hidden md:inline">Zapis/Odczyt</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

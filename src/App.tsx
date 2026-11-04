@@ -43,6 +43,7 @@ import { DynamicEventModal } from './components/DynamicEventModal';
 import { DeferredEventsModal } from './components/DeferredEventsModal';
 import { GameStatusModal } from './components/GameStatusModal';
 import { AchievementsModal } from './components/AchievementsModal';
+import { SaveLoadModal } from './components/SaveLoadModal';
 import {
   HardHat,
   Car,
@@ -72,8 +73,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones' | 'achievements'>('tbm');
   const [selectedStreetId, setSelectedStreetId] = useState<string | undefined>(undefined);
   const [isMuted, setIsMuted] = useState(sound.isMuted);
+  const [audioVolume, setAudioVolume] = useState(sound.volume);
   const [isDeferredModalOpen, setIsDeferredModalOpen] = useState(false);
   const [isAchievementsModalOpen, setIsAchievementsModalOpen] = useState(false);
+  const [isSaveLoadModalOpen, setIsSaveLoadModalOpen] = useState(false);
 
   // Sync document.body.dataset.state for ultra-mode compliance
   useEffect(() => {
@@ -154,11 +157,17 @@ export default function App() {
   }, [gameState.status]);
 
   const handleStartGame = useCallback(() => {
+    sound.startAmbientMusic();
     setGameState((prev) => ({
       ...prev,
       status: 'playing',
       speed: 1,
     }));
+  }, []);
+
+  const handleLoadGame = useCallback((loadedState: GameState) => {
+    sound.startAmbientMusic();
+    setGameState(loadedState);
   }, []);
 
   const handleRestart = useCallback(() => {
@@ -188,6 +197,11 @@ export default function App() {
   const handleToggleMute = useCallback(() => {
     const nextMuted = sound.toggleMute();
     setIsMuted(nextMuted);
+    if (nextMuted) {
+      sound.stopAmbientMusic();
+    } else {
+      sound.startAmbientMusic();
+    }
   }, []);
 
   const handleUpdateTBM = useCallback(
@@ -306,11 +320,20 @@ export default function App() {
 
   if (gameState.status === 'title') {
     return (
-      <TitleScreen
-        onStart={handleStartGame}
-        goldenShieldShards={gameState.goldenShieldShards}
-        unlockedAchievementsCount={gameState.districtAchievements.filter((a) => a.unlocked).length}
-      />
+      <>
+        <TitleScreen
+          onStart={handleStartGame}
+          goldenShieldShards={gameState.goldenShieldShards}
+          unlockedAchievementsCount={gameState.districtAchievements.filter((a) => a.unlocked).length}
+          onOpenSaveLoad={() => setIsSaveLoadModalOpen(true)}
+        />
+        <SaveLoadModal
+          state={gameState}
+          isOpen={isSaveLoadModalOpen}
+          onClose={() => setIsSaveLoadModalOpen(false)}
+          onLoadGame={handleLoadGame}
+        />
+      </>
     );
   }
 
@@ -327,11 +350,17 @@ export default function App() {
         onSetSpeed={handleSetSpeed}
         onToggleMute={handleToggleMute}
         isMuted={isMuted}
+        volume={audioVolume}
+        onSetVolume={(vol) => {
+          setAudioVolume(vol);
+          sound.setVolume(vol);
+        }}
         unresolvedComplaintsCount={unresolvedComplaintsCount}
         onOpenAnthropology={handleOpenAnthropology}
         onResumePlanning={handleResumePlanning}
         onOpenDeferredEvents={() => setIsDeferredModalOpen(true)}
         onOpenAchievements={() => setIsAchievementsModalOpen(true)}
+        onOpenSaveLoad={() => setIsSaveLoadModalOpen(true)}
       />
 
       {/* Main Playfield Content */}
@@ -567,6 +596,14 @@ export default function App() {
         onClose={() => setIsAchievementsModalOpen(false)}
         achievements={gameState.districtAchievements}
         goldenShieldShards={gameState.goldenShieldShards}
+      />
+
+      {/* Local Disk Save / Load Modal */}
+      <SaveLoadModal
+        state={gameState}
+        isOpen={isSaveLoadModalOpen}
+        onClose={() => setIsSaveLoadModalOpen(false)}
+        onLoadGame={handleLoadGame}
       />
 
       {/* Outcome / Pause Modals */}
