@@ -110,7 +110,9 @@ export const SideJobsPanel: React.FC<SideJobsPanelProps> = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
             {inProgressJobs.map((job) => {
-              const pct = Math.min(100, Math.round((job.progressDays / job.durationDays) * 100));
+              const totalMin = job.durationMinutes || (job.durationDays * 4);
+              const currentMin = job.progressMinutes || 0;
+              const pct = Math.min(100, Math.round((currentMin / totalMin) * 100));
 
               return (
                 <div
@@ -139,9 +141,12 @@ export const SideJobsPanel: React.FC<SideJobsPanelProps> = ({
 
                   {/* Progress bar */}
                   <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 mb-1">
-                    <span>Postęp prac:</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                      Postęp prac specjalistycznych:
+                    </span>
                     <span className="text-amber-400 font-bold">
-                      {job.progressDays.toFixed(1)} / {job.durationDays} dni ({pct}%)
+                      {currentMin.toFixed(1)} / {totalMin} min ({pct}%)
                     </span>
                   </div>
                   <div className="w-full bg-neutral-800 h-1.5 rounded-full overflow-hidden">
@@ -218,8 +223,8 @@ export const SideJobsPanel: React.FC<SideJobsPanelProps> = ({
 
                     <div className="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2.5">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-neutral-500" />
-                        Czas: {job.durationDays} dni
+                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        Czas: {job.durationMinutes || (job.durationDays * 4)} min
                       </span>
                       <span className="text-emerald-400 font-semibold">
                         Zysk netto: +{(netProfit / 1_000_000).toFixed(2)} mln PLN

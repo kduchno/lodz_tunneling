@@ -8,6 +8,7 @@ import {
   BuildingInfo,
   CitizenComplaint,
   CitizenHelpJob,
+  DistrictAchievement,
   DynamicEvent,
   DynamicEventChoice,
   GameOverReason,
@@ -512,6 +513,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 12,
       requiredDays: 2,
       progressDays: 0,
+      durationMinutes: 8,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -525,6 +528,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 15,
       requiredDays: 3,
       progressDays: 0,
+      durationMinutes: 12,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -538,6 +543,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 10,
       requiredDays: 2,
       progressDays: 0,
+      durationMinutes: 9,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -551,6 +558,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 14,
       requiredDays: 2,
       progressDays: 0,
+      durationMinutes: 7,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -564,6 +573,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 18,
       requiredDays: 3,
       progressDays: 0,
+      durationMinutes: 15,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -577,6 +588,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 16,
       requiredDays: 2,
       progressDays: 0,
+      durationMinutes: 10,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -590,6 +603,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 20,
       requiredDays: 4,
       progressDays: 0,
+      durationMinutes: 18,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -603,6 +618,8 @@ export function createInitialCitizenHelpJobs(): CitizenHelpJob[] {
       reputationBonusPct: 15,
       requiredDays: 3,
       progressDays: 0,
+      durationMinutes: 14,
+      progressMinutes: 0,
       status: 'available',
     },
   ];
@@ -721,6 +738,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 600_000,
       durationDays: 3,
       progressDays: 0,
+      durationMinutes: 10,
+      progressMinutes: 0,
       status: 'available',
       hazardReductionTarget: 'katarzyna',
     },
@@ -734,6 +753,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 1_200_000,
       durationDays: 4,
       progressDays: 0,
+      durationMinutes: 15,
+      progressMinutes: 0,
       status: 'available',
       hazardReductionTarget: 'traffic',
     },
@@ -747,6 +768,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 1_800_000,
       durationDays: 5,
       progressDays: 0,
+      durationMinutes: 20,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -759,6 +782,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 900_000,
       durationDays: 3,
       progressDays: 0,
+      durationMinutes: 12,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -771,6 +796,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 700_000,
       durationDays: 2,
       progressDays: 0,
+      durationMinutes: 9,
+      progressMinutes: 0,
       status: 'available',
       hazardReductionTarget: 'faustyna',
     },
@@ -784,6 +811,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 450_000,
       durationDays: 2,
       progressDays: 0,
+      durationMinutes: 8,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -796,6 +825,8 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 1_500_000,
       durationDays: 4,
       progressDays: 0,
+      durationMinutes: 16,
+      progressMinutes: 0,
       status: 'available',
     },
     {
@@ -808,8 +839,88 @@ export function createInitialSideJobs(): SideJob[] {
       costPLN: 800_000,
       durationDays: 2,
       progressDays: 0,
+      durationMinutes: 9,
+      progressMinutes: 0,
       status: 'available',
       hazardReductionTarget: 'traffic',
+    },
+  ];
+}
+
+export function createInitialDistrictAchievements(): DistrictAchievement[] {
+  let savedUnlocked: string[] = [];
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('lodz_tunnel_achievements');
+      if (stored) savedUnlocked = JSON.parse(stored);
+    } catch {}
+  }
+
+  return [
+    {
+      id: 'baluty',
+      districtName: 'Bałuty',
+      title: 'Mistrz Bałut: Odporność Famuł',
+      description: 'Zabezpiecz robotnicze kamienice i zneutralizuj podziemne zagrożenia na Żubardziu i Bałutach.',
+      requirementText: 'Zabezpiecz co najmniej 2 kamienice lub opanuj problem plagi gryzoni na Żubardziu.',
+      unlocked: savedUnlocked.includes('baluty'),
+      statBoostLabel: '+5% do odporności kamienic na wstrząsy i osiadanie',
+      boostType: 'building_stability',
+      boostPercent: 5,
+      progressPercent: savedUnlocked.includes('baluty') ? 100 : 0,
+      currentProgressText: savedUnlocked.includes('baluty') ? 'Ukończone (Aktywny bonus)' : '0 / 2 obiekty',
+    },
+    {
+      id: 'srodmiescie',
+      districtName: 'Śródmieście',
+      title: 'Serce Śródmieścia: Bezkolizyjny Przebój',
+      description: 'Przewierć tarcze pod ul. Piotrkowską i aleją Kościuszki bez doprowadzenia do zapadliska drogowego.',
+      requirementText: 'Wydrąż ponad 1500 m Katarzyną bez wywołania katastrofy drogowej.',
+      unlocked: savedUnlocked.includes('srodmiescie'),
+      statBoostLabel: '-5% do spowolnień i zatorów komunikacji miejskiej w centrum',
+      boostType: 'traffic_congestion',
+      boostPercent: 5,
+      progressPercent: savedUnlocked.includes('srodmiescie') ? 100 : 9,
+      currentProgressText: savedUnlocked.includes('srodmiescie') ? 'Ukończone (Aktywny bonus)' : '140 / 1500 m',
+    },
+    {
+      id: 'polesie',
+      districtName: 'Polesie',
+      title: 'Poleski Tytan: Władca Podziemi Kozin',
+      description: 'Zainstaluj ponad 300 pierścieni obudowy tubingowej w komorze rozjazdowej Koziny i stacji Polesie.',
+      requirementText: 'Zainstaluj łącznie co najmniej 300 pierścieni obudowy tunelu.',
+      unlocked: savedUnlocked.includes('polesie'),
+      statBoostLabel: '+5% do prędkości wiercenia TBM (Wydajność skrawania)',
+      boostType: 'tbm_speed',
+      boostPercent: 5,
+      progressPercent: savedUnlocked.includes('polesie') ? 100 : 77,
+      currentProgressText: savedUnlocked.includes('polesie') ? 'Ukończone (Aktywny bonus)' : '233 / 300 tubingów',
+    },
+    {
+      id: 'widzew',
+      districtName: 'Widzew',
+      title: 'Widzewski Logistyk: Mistrz Zaopatrzenia',
+      description: 'Zrealizuj zlecenia miejskie i kontrakty infrastruktury pomocniczej dla bazy zaplecza węzła.',
+      requirementText: 'Ukończ co najmniej 4 kontrakty budżetowe lub zadania pomocy mieszkańcom.',
+      unlocked: savedUnlocked.includes('widzew'),
+      statBoostLabel: '+5% do wypłat za wszystkie kontrakty komercyjne i zlecenia',
+      boostType: 'contract_payout',
+      boostPercent: 5,
+      progressPercent: savedUnlocked.includes('widzew') ? 100 : 0,
+      currentProgressText: savedUnlocked.includes('widzew') ? 'Ukończone (Aktywny bonus)' : '0 / 4 zlecenia',
+    },
+    {
+      id: 'gorna',
+      districtName: 'Górna',
+      title: 'Gospodarz Górnej: Optymalizacja Przemysłowa',
+      description: 'Wprowadź innowacje przemysłowe i utrzymaj wysokie poparcie łodzian w całym mieście.',
+      requirementText: 'Zbadaj co najmniej 5 technologii B+R i utrzymaj zaufanie mieszkańców na min. 75%.',
+      unlocked: savedUnlocked.includes('gorna'),
+      statBoostLabel: '-5% do dziennych kosztów operacyjnych megaprojektu',
+      boostType: 'daily_operating_cost',
+      boostPercent: 5,
+      progressPercent: savedUnlocked.includes('gorna') ? 100 : 20,
+      currentProgressText: savedUnlocked.includes('gorna') ? 'Ukończone (Aktywny bonus)' : '0 / 5 badań B+R (Zaufanie: 82%)',
     },
   ];
 }
@@ -898,6 +1009,14 @@ export function createInitialComplaints(): CitizenComplaint[] {
 }
 
 export function createInitialGameState(): GameState {
+  let initialShards = 0;
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('lodz_tunnel_golden_shards');
+      if (stored) initialShards = parseInt(stored, 10) || 0;
+    } catch {}
+  }
+
   const katarzyna: TBMState = {
     id: 'katarzyna',
     name: 'TBM Katarzyna',
@@ -987,6 +1106,7 @@ export function createInitialGameState(): GameState {
     ],
     totalSideIncomePLN: 0,
     tenementBuildingsProtected: 48,
+    completedContractsCount: 0,
     reputationHistory: [{ day: 1, trust: 82 }],
     historicalBonesCollected: 4,
     bonesRequiredForIdentification: BONES_THRESHOLD,
@@ -995,10 +1115,16 @@ export function createInitialGameState(): GameState {
     pendingIdentificationChoices: null,
     historicalGoldDiscoveredPLN: 0,
     zubardzRatEventCount: 0,
+    goldenShieldShards: initialShards,
+    districtAchievements: createInitialDistrictAchievements(),
   };
 }
 
-export function getTechBonuses(techTree: TechUpgrade[], activeBuffs: AnthropologicalBuff[] = []) {
+export function getTechBonuses(
+  techTree: TechUpgrade[],
+  activeBuffs: AnthropologicalBuff[] = [],
+  districtAchievements: DistrictAchievement[] = []
+) {
   const completed = techTree.filter((t) => t.status === 'completed');
   let speedMultiplier = 1.0;
   let cutterWearReductionPct = 0;
@@ -1025,14 +1151,28 @@ export function getTechBonuses(techTree: TechUpgrade[], activeBuffs: Anthropolog
     if (buff.category === 'stability') subsidenceReductionPct += 20;
   });
 
+  // Apply District Achievement Passive Boosts (max 5% each)
+  districtAchievements.forEach((ach) => {
+    if (!ach.unlocked) return;
+    if (ach.boostType === 'tbm_speed') {
+      speedMultiplier *= (1 + ach.boostPercent / 100); // +5% speed
+    } else if (ach.boostType === 'traffic_congestion') {
+      trafficBonusPct += ach.boostPercent; // +5% traffic flow bonus
+    } else if (ach.boostType === 'daily_operating_cost') {
+      dailyCostReductionPct += ach.boostPercent; // -5% daily costs
+    } else if (ach.boostType === 'building_stability') {
+      subsidenceReductionPct += ach.boostPercent; // +5% subsidence reduction
+    }
+  });
+
   return {
     speedMultiplier,
     cutterWearReductionPct: Math.min(80, cutterWearReductionPct),
     noiseReductionPct: Math.min(80, noiseReductionPct),
-    trafficBonusPct: Math.min(40, trafficBonusPct),
-    dailyCostReductionPct: Math.min(60, dailyCostReductionPct),
+    trafficBonusPct: Math.min(45, trafficBonusPct),
+    dailyCostReductionPct: Math.min(65, dailyCostReductionPct),
     maintenanceCostReductionPct: Math.min(70, maintenanceCostReductionPct),
-    subsidenceReductionPct: Math.min(75, subsidenceReductionPct),
+    subsidenceReductionPct: Math.min(80, subsidenceReductionPct),
   };
 }
 
@@ -1547,7 +1687,7 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     newTransitionSeconds = Math.max(0, newTransitionSeconds - (dtGameMinutes * 60));
   }
 
-  const techBonuses = getTechBonuses(state.techTree, state.activeAnthropologicalBuffs);
+  const techBonuses = getTechBonuses(state.techTree, state.activeAnthropologicalBuffs, state.districtAchievements);
 
   // 1. Advance Tech Tree research (Scaled to minutes)
   const updatedTechTree = state.techTree.map((tech) => {
@@ -1695,49 +1835,64 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
   const totalDailyBurn = (effectiveDailyOp + baseDetourCosts) * dtDays;
   let newBudget = state.budgetPLN - totalDailyBurn;
 
-  // 4. Progress active Side Jobs
+  // 4. Progress active Side Jobs (Scaled to minutes like B+R)
   let sideIncomeThisTick = 0;
+  let newlyFinishedContractsCount = 0;
+  const widzewPayoutMultiplier = state.districtAchievements.some((a) => a.id === 'widzew' && a.unlocked) ? 1.05 : 1.0;
+
   const updatedSideJobs = state.sideJobs.map((job) => {
     if (job.status !== 'in_progress') return job;
-    const newProgress = job.progressDays + dtDays;
-    if (newProgress >= job.durationDays) {
-      sideIncomeThisTick += job.rewardPLN;
-      addLog(`💰 Sukces: Ukończono kontrakt "${job.title}". Wpłynęło +${(job.rewardPLN / 1_000_000).toFixed(1)} mln PLN!`, 'success');
+    const newProgressMin = (job.progressMinutes || 0) + dtGameMinutes;
+    if (newProgressMin >= job.durationMinutes) {
+      const finalReward = Math.round(job.rewardPLN * widzewPayoutMultiplier);
+      sideIncomeThisTick += finalReward;
+      newlyFinishedContractsCount += 1;
+      const widzewTag = widzewPayoutMultiplier > 1 ? ' (+5% bonus Widzew)' : '';
+      addLog(`💰 Sukces: Ukończono kontrakt "${job.title}". Wpłynęło +${(finalReward / 1_000_000).toFixed(2)} mln PLN${widzewTag}!`, 'success');
       return {
         ...job,
+        progressMinutes: job.durationMinutes,
         progressDays: job.durationDays,
         status: 'completed' as const,
       };
     }
     return {
       ...job,
-      progressDays: Number(newProgress.toFixed(1)),
+      progressMinutes: Number(newProgressMin.toFixed(2)),
+      progressDays: Number((job.progressDays + dtDays).toFixed(2)),
     };
   });
   newBudget += sideIncomeThisTick;
 
-  // 5. Progress active Citizen Help Jobs
+  // 5. Progress active Citizen Help Jobs (Scaled to minutes like B+R)
   let helpRewardIncome = 0;
   let trustFromHelp = 0;
   const updatedHelpJobs = state.citizenHelpJobs.map((job) => {
     if (job.status !== 'in_progress') return job;
-    const newProg = job.progressDays + dtDays;
-    if (newProg >= job.requiredDays) {
-      helpRewardIncome += job.budgetRewardPLN;
+    const newProgMin = (job.progressMinutes || 0) + dtGameMinutes;
+    if (newProgMin >= job.durationMinutes) {
+      const finalReward = Math.round(job.budgetRewardPLN * widzewPayoutMultiplier);
+      helpRewardIncome += finalReward;
       trustFromHelp += job.reputationBonusPct;
-      addLog(`🤝 Sukces: Ukończono pomoc dla mieszkańców "${job.title}"! Nagroda: +${(job.budgetRewardPLN / 1_000_000).toFixed(1)} mln PLN!`, 'success');
+      newlyFinishedContractsCount += 1;
+      const widzewTag = widzewPayoutMultiplier > 1 ? ' (+5% bonus Widzew)' : '';
+      addLog(`🤝 Sukces: Ukończono pomoc dla mieszkańców "${job.title}"! Nagroda: +${(finalReward / 1_000_000).toFixed(2)} mln PLN${widzewTag}, +${job.reputationBonusPct}% zaufania!`, 'success');
       return {
         ...job,
+        progressMinutes: job.durationMinutes,
         progressDays: job.requiredDays,
         status: 'completed' as const,
       };
     }
     return {
       ...job,
-      progressDays: Number(newProg.toFixed(1)),
+      progressMinutes: Number(newProgMin.toFixed(2)),
+      progressDays: Number((job.progressDays + dtDays).toFixed(2)),
     };
   });
   newBudget += helpRewardIncome;
+
+  const totalCompletedContracts = (state.completedContractsCount || 0) + newlyFinishedContractsCount;
 
   // 6. Citizen complaints urgency
   let trustDelta = trustFromHelp;
@@ -1808,29 +1963,106 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     }
   }
 
-  // 9. Reputation history tracking
+  // 9. District Achievements Evaluation (5 official districts of Łódź, max 5% boost each)
+  const totalRingsInstalled = katarzynaResult.nextTBM.ringsInstalled + faustynaResult.nextTBM.ringsInstalled;
+  const completedTechCount = fullyUnlockedTechTree.filter((t) => t.status === 'completed').length;
+  const katarzynaCurrentDist = katarzynaResult.nextTBM.currentDistanceMeters;
+
+  let achievementJustUnlocked = false;
+  const newlyUpdatedAchievements = state.districtAchievements.map((ach) => {
+    if (ach.unlocked) return ach;
+
+    let unlocked = false;
+    let progressPercent = 0;
+    let currentProgressText = '';
+
+    switch (ach.id) {
+      case 'baluty': {
+        const protectedCount = state.buildings.filter((b) => b.underpinningReinforced).length;
+        const verminHandled = state.zubardzRatEventCount >= 1;
+        unlocked = verminHandled || protectedCount >= 2;
+        progressPercent = Math.min(100, Math.round((Math.max(verminHandled ? 2 : 0, protectedCount) / 2) * 100));
+        currentProgressText = verminHandled ? 'Gryzonie zneutralizowane' : `${protectedCount} / 2 kamienice wzmocnione`;
+        break;
+      }
+      case 'srodmiescie': {
+        unlocked = katarzynaCurrentDist >= 1500 && !roadCatastropheOccurred;
+        progressPercent = Math.min(100, Math.round((katarzynaCurrentDist / 1500) * 100));
+        currentProgressText = `${Math.floor(katarzynaCurrentDist)} / 1500 m${roadCatastropheOccurred ? ' (Zapadlisko!)' : ''}`;
+        break;
+      }
+      case 'polesie': {
+        unlocked = totalRingsInstalled >= 300;
+        progressPercent = Math.min(100, Math.round((totalRingsInstalled / 300) * 100));
+        currentProgressText = `${totalRingsInstalled} / 300 pierścieni`;
+        break;
+      }
+      case 'widzew': {
+        unlocked = totalCompletedContracts >= 4;
+        progressPercent = Math.min(100, Math.round((totalCompletedContracts / 4) * 100));
+        currentProgressText = `${totalCompletedContracts} / 4 zlecenia`;
+        break;
+      }
+      case 'gorna': {
+        unlocked = completedTechCount >= 5 && newTrust >= 75;
+        const techPart = Math.min(5, completedTechCount);
+        progressPercent = Math.min(100, Math.round(((techPart / 5) * 0.7 + (newTrust >= 75 ? 0.3 : (newTrust / 75) * 0.3)) * 100));
+        currentProgressText = `${completedTechCount} / 5 badań B+R (Zaufanie: ${Math.round(newTrust)}%)`;
+        break;
+      }
+    }
+
+    if (unlocked) {
+      achievementJustUnlocked = true;
+      addLog(`🏅 ODBLOKOWANO OSIĄGNIĘCIE: "${ach.title}" (${ach.districtName})! Aktywowano stały pasywny bonus: ${ach.statBoostLabel}!`, 'success');
+      return {
+        ...ach,
+        unlocked: true,
+        unlockedAtDay: Math.floor(nextDay),
+        progressPercent: 100,
+        currentProgressText: 'Ukończone (Aktywny bonus)',
+      };
+    }
+
+    return {
+      ...ach,
+      progressPercent,
+      currentProgressText,
+    };
+  });
+
+  if (achievementJustUnlocked && typeof window !== 'undefined') {
+    try {
+      const unlockedIds = newlyUpdatedAchievements.filter((a) => a.unlocked).map((a) => a.id);
+      localStorage.setItem('lodz_tunnel_achievements', JSON.stringify(unlockedIds));
+    } catch {}
+  }
+
+  // 10. Reputation history tracking
   const repHistory = [...state.reputationHistory];
   if (Math.floor(nextDay) > Math.floor(state.day)) {
     repHistory.push({ day: Math.floor(nextDay), trust: Math.round(newTrust) });
     if (repHistory.length > 30) repHistory.shift();
   }
 
-  // 10. Win/Loss evaluation
+  // 11. Win/Loss evaluation
+  // Goal: dig the whole tunnel AND do not end in the negative with budget
   let finalStatus: GameState['status'] = state.status;
   let gameOverReason: GameOverReason | undefined = undefined;
 
   const allMilestonesDone = updatedMilestones.every((m) => m.completed);
   const katarzynaDone = katarzynaResult.nextTBM.currentDistanceMeters >= katarzynaResult.nextTBM.targetDistanceMeters;
   const faustynaDone = faustynaResult.nextTBM.currentDistanceMeters >= faustynaResult.nextTBM.targetDistanceMeters;
+  const allTunnelsCompleted = (katarzynaDone && faustynaDone) || allMilestonesDone;
 
-  if ((allMilestonesDone || (katarzynaDone && faustynaDone)) && newIntegrity > 15) {
+  if (allTunnelsCompleted && newBudget >= 0 && newIntegrity > 0) {
     finalStatus = 'gameover';
     gameOverReason = 'victory';
-    addLog('🎉 WIELKIE ZWYCIĘSTWO: Wszystkie tunele podziemnej Łodzi połączyły Łódź Fabryczną, Śródmieście, Polesie i Kaliską! Łódzkie Metro otwarte!', 'success');
-  } else if (newBudget <= 0) {
+    addLog('🎉 WIELKIE ZWYCIĘSTWO: Cały tunel pod Łodzią wykopany i budżet na plusie! Zdobywasz Złoty Kawałek Tarczy!', 'success');
+  } else if (newBudget < 0) {
     finalStatus = 'gameover';
     gameOverReason = 'bankruptcy';
-    addLog('❌ BANKRUCTWO: Środki inwestycyjne wyczerpały się!', 'danger');
+    addLog('❌ BANKRUCTWO: Budżet na minusie! Nie udało się zrealizować budowy tunelu w ramach budżetu.', 'danger');
   } else if (newIntegrity <= 5) {
     finalStatus = 'gameover';
     gameOverReason = 'building_collapse';
@@ -1869,9 +2101,11 @@ export function advanceSimulationStep(state: GameState, dtDays: number): GameSta
     milestones: updatedMilestones,
     logs: newLogs,
     totalSideIncomePLN: state.totalSideIncomePLN + sideIncomeThisTick + helpRewardIncome,
+    completedContractsCount: totalCompletedContracts,
     reputationHistory: repHistory,
     historicalBonesCollected: newBonesCollected,
     pendingIdentificationChoices: newPendingChoices,
+    districtAchievements: newlyUpdatedAchievements,
   };
 }
 
@@ -2360,3 +2594,73 @@ export function startSideJobContract(state: GameState, jobId: string): GameState
     logs: newLogs.slice(0, 50),
   };
 }
+
+export function prestigeResetGame(state: GameState): GameState {
+  const newShards = (state.goldenShieldShards || 0) + 1;
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem('lodz_tunnel_golden_shards', String(newShards));
+    } catch {}
+  }
+
+  // Preserve unlocked achievements
+  const unlockedAchievementIds = state.districtAchievements.filter((a) => a.unlocked).map((a) => a.id);
+  const freshAchievements = createInitialDistrictAchievements().map((a) => ({
+    ...a,
+    unlocked: unlockedAchievementIds.includes(a.id) || a.unlocked,
+    progressPercent: unlockedAchievementIds.includes(a.id) || a.unlocked ? 100 : a.progressPercent,
+    currentProgressText: unlockedAchievementIds.includes(a.id) || a.unlocked ? 'Ukończone (Aktywny bonus)' : a.currentProgressText,
+  }));
+
+  const initial = createInitialGameState();
+  const prestigeBonusBudget = Math.round(INITIAL_BUDGET_PLN * (1 + newShards * 0.05)); // +5% starting budget per shard!
+
+  return {
+    ...initial,
+    status: 'playing',
+    speed: 1,
+    budgetPLN: prestigeBonusBudget,
+    goldenShieldShards: newShards,
+    districtAchievements: freshAchievements,
+    logs: [
+      {
+        id: `log_prestige_start_${Date.now()}`,
+        day: 1,
+        text: `✨ NOWA GRA+ (PRESTIŻ): Zdobyto Złoty Kawałek Tarczy! Posiadasz łącznie: ${newShards} szt. Przyznano grant honorowy: +${((prestigeBonusBudget - INITIAL_BUDGET_PLN) / 1_000_000).toFixed(1)} mln PLN do budżetu startowego!`,
+        type: 'success',
+        timestamp: '07:00',
+      },
+      ...initial.logs,
+    ],
+  };
+}
+
+export function resetGame(state: GameState): GameState {
+  const currentShards = state.goldenShieldShards || 0;
+  const unlockedAchievementIds = state.districtAchievements.filter((a) => a.unlocked).map((a) => a.id);
+  const freshAchievements = createInitialDistrictAchievements().map((a) => ({
+    ...a,
+    unlocked: unlockedAchievementIds.includes(a.id) || a.unlocked,
+    progressPercent: unlockedAchievementIds.includes(a.id) || a.unlocked ? 100 : a.progressPercent,
+    currentProgressText: unlockedAchievementIds.includes(a.id) || a.unlocked ? 'Ukończone (Aktywny bonus)' : a.currentProgressText,
+  }));
+
+  const initial = createInitialGameState();
+  return {
+    ...initial,
+    status: 'playing',
+    speed: 1,
+    goldenShieldShards: currentShards,
+    districtAchievements: freshAchievements,
+    logs: [
+      {
+        id: `log_restart_${Date.now()}`,
+        day: 1,
+        text: '🔄 Zresetowano plac budowy. Nowe podejście do drążenia Łódzkiego Tunelu Średnicowego.',
+        type: 'info',
+        timestamp: '07:00',
+      },
+    ],
+  };
+}
+

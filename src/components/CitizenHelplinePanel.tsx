@@ -327,9 +327,11 @@ export const CitizenHelplinePanel: React.FC<CitizenHelplinePanelProps> = ({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {inProgressHelpJobs.map((job) => {
+                  const totalMin = job.durationMinutes || (job.requiredDays * 4);
+                  const currentMin = job.progressMinutes || 0;
                   const pct = Math.min(
                     100,
-                    Math.round((job.progressDays / job.requiredDays) * 100)
+                    Math.round((currentMin / totalMin) * 100)
                   );
 
                   return (
@@ -355,9 +357,12 @@ export const CitizenHelplinePanel: React.FC<CitizenHelplinePanelProps> = ({
                       </div>
 
                       <div className="flex justify-between text-[11px] font-mono text-neutral-400 mb-1">
-                        <span>Postęp prac brygady:</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-400" />
+                          Postęp prac brygady:
+                        </span>
                         <span className="text-amber-400 font-bold">
-                          {job.progressDays.toFixed(1)} / {job.requiredDays} dni ({pct}%)
+                          {currentMin.toFixed(1)} / {totalMin} min ({pct}%)
                         </span>
                       </div>
                       <div className="w-full bg-neutral-800 h-1.5 rounded-full overflow-hidden">
@@ -385,51 +390,60 @@ export const CitizenHelplinePanel: React.FC<CitizenHelplinePanelProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {availableHelpJobs.map((job) => (
-                  <div
-                    key={job.id}
-                    className="bg-neutral-950 rounded-xl p-3.5 border border-neutral-800 hover:border-neutral-700 flex flex-col justify-between transition-all"
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 text-xs text-neutral-400 font-mono mb-1">
-                        <MapPin className="w-3.5 h-3.5 text-amber-400" />
-                        <span>{job.location}</span>
-                      </div>
-                      <h3 className="font-tech font-bold text-xs text-neutral-100 mb-1">
-                        {job.title}
-                      </h3>
-                      <p className="text-xs text-neutral-400 leading-relaxed mb-3">
-                        {job.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-neutral-900">
-                      <div className="grid grid-cols-2 gap-2 text-xs font-mono mb-2.5">
-                        <div>
-                          <div className="text-[10px] text-neutral-500">Budżet Miasta:</div>
-                          <div className="font-bold text-emerald-400">
-                            +{(job.budgetRewardPLN / 1_000_000).toFixed(2)} mln PLN
+                {availableHelpJobs.map((job) => {
+                  const jobMin = job.durationMinutes || (job.requiredDays * 4);
+                  return (
+                    <div
+                      key={job.id}
+                      className="bg-neutral-950 rounded-xl p-3.5 border border-neutral-800 hover:border-neutral-700 flex flex-col justify-between transition-all"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-1.5 text-xs text-neutral-400 font-mono mb-1">
+                          <div className="flex items-center gap-1 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span className="truncate">{job.location}</span>
                           </div>
+                          <span className="flex items-center gap-1 text-[11px] text-amber-400 bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-800 shrink-0">
+                            <Clock className="w-3 h-3" />
+                            {jobMin} min
+                          </span>
                         </div>
-                        <div>
-                          <div className="text-[10px] text-neutral-500">Wzrost Zaufania:</div>
-                          <div className="font-bold text-cyan-400">
-                            +{job.reputationBonusPct}%
-                          </div>
-                        </div>
+                        <h3 className="font-tech font-bold text-xs text-neutral-100 mb-1">
+                          {job.title}
+                        </h3>
+                        <p className="text-xs text-neutral-400 leading-relaxed mb-3">
+                          {job.description}
+                        </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleStartHelp(job.id)}
-                        className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-neutral-950 text-xs font-tech font-bold transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
-                      >
-                        <HeartHandshake className="w-3.5 h-3.5" />
-                        <span>Wyślij Brygadę Pomocową</span>
-                      </button>
+                      <div className="pt-2 border-t border-neutral-900">
+                        <div className="grid grid-cols-2 gap-2 text-xs font-mono mb-2.5">
+                          <div>
+                            <div className="text-[10px] text-neutral-500">Budżet Miasta:</div>
+                            <div className="font-bold text-emerald-400">
+                              +{(job.budgetRewardPLN / 1_000_000).toFixed(2)} mln PLN
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-neutral-500">Wzrost Zaufania:</div>
+                            <div className="font-bold text-cyan-400">
+                              +{job.reputationBonusPct}%
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleStartHelp(job.id)}
+                          className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-neutral-950 text-xs font-tech font-bold transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                        >
+                          <HeartHandshake className="w-3.5 h-3.5" />
+                          <span>Wyślij Brygadę Pomocową ({jobMin} min)</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

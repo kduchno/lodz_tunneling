@@ -26,6 +26,8 @@ import {
   deferActiveEvent,
   resumeFromPlanning,
   setPlanningMode,
+  prestigeResetGame,
+  resetGame,
 } from './simulation';
 
 test('createInitialGameState initializes historic buildings, bone counter and metrics', () => {
@@ -221,3 +223,55 @@ test('setTBMControl supports foam conditioning and grout pressure', () => {
   assert.equal(updated.tbmKatarzyna.torqueMode, 'high_torque');
 });
 
+test('district achievements initialize with 5 Lodz districts and max 5% boosts', () => {
+  const state = createInitialGameState();
+  assert.equal(state.districtAchievements.length, 5);
+  const districtIds = state.districtAchievements.map((a) => a.id);
+  assert.ok(districtIds.includes('baluty'));
+  assert.ok(districtIds.includes('srodmiescie'));
+  assert.ok(districtIds.includes('polesie'));
+  assert.ok(districtIds.includes('widzew'));
+  assert.ok(districtIds.includes('gorna'));
+
+  for (const ach of state.districtAchievements) {
+    assert.ok(ach.boostPercent <= 5, `Boost for ${ach.id} must be <= 5%`);
+    assert.ok(ach.boostPercent > 0, `Boost for ${ach.id} must be > 0%`);
+  }
+});
+
+test('citizen help jobs and side contracts have minute scaling', () => {
+  const state = createInitialGameState();
+  assert.ok(state.citizenHelpJobs.length > 0);
+  assert.ok(state.sideJobs.length > 0);
+
+  for (const job of state.citizenHelpJobs) {
+    assert.ok(job.durationMinutes >= 5 && job.durationMinutes <= 60, 'Job duration must be scaled in minutes');
+    assert.equal(job.progressMinutes, 0);
+  }
+
+  for (const contract of state.sideJobs) {
+    assert.ok(contract.durationMinutes >= 5 && contract.durationMinutes <= 60, 'Contract duration must be scaled in minutes');
+    assert.equal(contract.progressMinutes, 0);
+  }
+});
+
+test('prestigeResetGame awards golden shield shard and grants +5% budget boost', () => {
+  const state = createInitialGameState();
+  state.goldenShieldShards = 1;
+  const initialBudget = state.budgetPLN;
+
+  const prestiged = prestigeResetGame(state);
+  assert.equal(prestiged.goldenShieldShards, 2);
+  assert.equal(prestiged.status, 'playing');
+  assert.ok(prestiged.budgetPLN > initialBudget);
+  assert.equal(prestiged.budgetPLN, Math.round(initialBudget * 1.10)); // 2 shards * 5% = +10%
+});
+
+test('resetGame preserves existing shards without awarding a new one', () => {
+  const state = createInitialGameState();
+  state.goldenShieldShards = 2;
+
+  const reset = resetGame(state);
+  assert.equal(reset.goldenShieldShards, 2);
+  assert.equal(reset.status, 'playing');
+});

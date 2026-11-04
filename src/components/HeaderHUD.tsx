@@ -23,6 +23,8 @@ import {
   Clock,
   Layers,
   CheckCircle,
+  Award,
+  Shield,
 } from 'lucide-react';
 import { GameSpeed, GameState } from '../game/types';
 import { sound } from '../game/audio';
@@ -36,6 +38,7 @@ interface HeaderHUDProps {
   onOpenAnthropology: () => void;
   onResumePlanning?: () => void;
   onOpenDeferredEvents?: () => void;
+  onOpenAchievements?: () => void;
 }
 
 export const HeaderHUD: React.FC<HeaderHUDProps> = ({
@@ -47,6 +50,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
   onOpenAnthropology,
   onResumePlanning,
   onOpenDeferredEvents,
+  onOpenAchievements,
 }) => {
   const totalMeters = Math.round(
     state.tbmKatarzyna.currentDistanceMeters + state.tbmFaustyna.currentDistanceMeters
@@ -263,6 +267,43 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
               <span>
                 Skarb: +{(state.historicalGoldDiscoveredPLN / 1_000_000).toFixed(0)}M
               </span>
+            </div>
+          )}
+
+          {/* District Achievements Button */}
+          {onOpenAchievements && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenAchievements();
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-neutral-950 border border-neutral-800 text-neutral-300 hover:border-amber-500/50 hover:text-amber-300 transition-all cursor-pointer"
+              title="Osiągnięcia Dzielnic Łodzi (stałe pasywne bonusy)"
+            >
+              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <div>
+                <div className="text-[10px] uppercase leading-none text-neutral-400">Dzielnice</div>
+                <div className="font-bold text-xs font-mono text-amber-300">
+                  {state.districtAchievements.filter((a) => a.unlocked).length} / {state.districtAchievements.length}
+                </div>
+              </div>
+            </button>
+          )}
+
+          {/* Golden Shield Shards Prestige Counter */}
+          {state.goldenShieldShards > 0 && (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/50 text-amber-300 shadow-sm"
+              title={`Złote Kawałki Tarczy (Prestiż): +${state.goldenShieldShards * 5}% do budżetu startowego`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" />
+              <div>
+                <div className="text-[10px] uppercase leading-none text-amber-400">Złote Tarcze</div>
+                <div className="font-bold text-xs font-mono text-amber-300">
+                  {state.goldenShieldShards} szt.
+                </div>
+              </div>
             </div>
           )}
 

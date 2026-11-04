@@ -9,9 +9,15 @@ import { sound } from '../game/audio';
 
 interface TitleScreenProps {
   onStart: () => void;
+  goldenShieldShards?: number;
+  unlockedAchievementsCount?: number;
 }
 
-export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
+export const TitleScreen: React.FC<TitleScreenProps> = ({
+  onStart,
+  goldenShieldShards = 0,
+  unlockedAchievementsCount = 0,
+}) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -149,6 +155,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
             </p>
           </div>
         </div>
+
+        {/* Prestige & Achievements Highlights */}
+        {(goldenShieldShards > 0 || unlockedAchievementsCount > 0) && (
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
+            {goldenShieldShards > 0 && (
+              <div className="px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold flex items-center gap-2 shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                <span>Złote Kawałki Tarczy: {goldenShieldShards} szt. (+{goldenShieldShards * 5}% budżetu startowego)</span>
+              </div>
+            )}
+            {unlockedAchievementsCount > 0 && (
+              <div className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
+                <span>🏅 Osiągnięcia Dzielnic: {unlockedAchievementsCount} / 5 odblokowane</span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Primary Start CTA Button */}
         <button

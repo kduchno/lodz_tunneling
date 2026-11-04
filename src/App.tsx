@@ -24,6 +24,8 @@ import {
   reinforceBuildingUnderpinning,
   chooseAnthropologicalBuff,
   generateAnthropologicalBuffOptions,
+  prestigeResetGame,
+  resetGame,
 } from './game/simulation';
 import { sound } from './game/audio';
 import { TitleScreen } from './components/TitleScreen';
@@ -40,6 +42,7 @@ import { AnthropologyModal } from './components/AnthropologyModal';
 import { DynamicEventModal } from './components/DynamicEventModal';
 import { DeferredEventsModal } from './components/DeferredEventsModal';
 import { GameStatusModal } from './components/GameStatusModal';
+import { AchievementsModal } from './components/AchievementsModal';
 import {
   HardHat,
   Car,
@@ -47,6 +50,7 @@ import {
   Coins,
   FlaskConical,
   FileText,
+  Award,
 } from 'lucide-react';
 
 export default function App() {
@@ -65,10 +69,11 @@ export default function App() {
   });
 
   const [selectedTBM, setSelectedTBM] = useState<'katarzyna' | 'faustyna'>('katarzyna');
-  const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones'>('tbm');
+  const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones' | 'achievements'>('tbm');
   const [selectedStreetId, setSelectedStreetId] = useState<string | undefined>(undefined);
   const [isMuted, setIsMuted] = useState(sound.isMuted);
   const [isDeferredModalOpen, setIsDeferredModalOpen] = useState(false);
+  const [isAchievementsModalOpen, setIsAchievementsModalOpen] = useState(false);
 
   // Sync document.body.dataset.state for ultra-mode compliance
   useEffect(() => {
@@ -158,12 +163,12 @@ export default function App() {
 
   const handleRestart = useCallback(() => {
     sound.playClick();
-    const initial = createInitialGameState();
-    setGameState({
-      ...initial,
-      status: 'playing',
-      speed: 1,
-    });
+    setGameState((prev) => resetGame(prev));
+  }, []);
+
+  const handlePrestigeReset = useCallback(() => {
+    sound.playFanfare();
+    setGameState((prev) => prestigeResetGame(prev));
   }, []);
 
   const handleReturnToTitle = useCallback(() => {
@@ -300,7 +305,13 @@ export default function App() {
   }, []);
 
   if (gameState.status === 'title') {
-    return <TitleScreen onStart={handleStartGame} />;
+    return (
+      <TitleScreen
+        onStart={handleStartGame}
+        goldenShieldShards={gameState.goldenShieldShards}
+        unlockedAchievementsCount={gameState.districtAchievements.filter((a) => a.unlocked).length}
+      />
+    );
   }
 
   const unresolvedComplaintsCount = gameState.complaints.filter((c) => !c.resolved).length;
@@ -320,6 +331,7 @@ export default function App() {
         onOpenAnthropology={handleOpenAnthropology}
         onResumePlanning={handleResumePlanning}
         onOpenDeferredEvents={() => setIsDeferredModalOpen(true)}
+        onOpenAchievements={() => setIsAchievementsModalOpen(true)}
       />
 
       {/* Main Playfield Content */}
@@ -441,6 +453,18 @@ export default function App() {
             <FileText className="w-4 h-4" />
             <span>Kamienie Milowe & Raporty</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setIsAchievementsModalOpen(true);
+            }}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg font-tech font-bold transition-all cursor-pointer shrink-0 bg-neutral-900 text-neutral-300 hover:text-amber-300 hover:bg-neutral-800 border border-neutral-800"
+          >
+            <Award className="w-4 h-4 text-amber-400" />
+            <span>Osiągnięcia Dzielnic ({gameState.districtAchievements.filter((a) => a.unlocked).length}/5)</span>
+          </button>
         </div>
 
         {/* Tab Panel Views */}
@@ -537,6 +561,14 @@ export default function App() {
         onResolveDeferredChoice={handleResolveDeferredChoice}
       />
 
+      {/* District Achievements Modal */}
+      <AchievementsModal
+        isOpen={isAchievementsModalOpen}
+        onClose={() => setIsAchievementsModalOpen(false)}
+        achievements={gameState.districtAchievements}
+        goldenShieldShards={gameState.goldenShieldShards}
+      />
+
       {/* Outcome / Pause Modals */}
       <GameStatusModal
         state={gameState}
@@ -544,6 +576,7 @@ export default function App() {
           setGameState((prev) => ({ ...prev, status: 'playing', speed: 1, isPlanningMode: false }));
         }}
         onRestart={handleRestart}
+        onPrestigeReset={handlePrestigeReset}
         onReturnToTitle={handleReturnToTitle}
         onEnterPlanningMode={handleEnterPlanningMode}
       />

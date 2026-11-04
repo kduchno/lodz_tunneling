@@ -152,6 +152,8 @@ export interface CitizenHelpJob {
   reputationBonusPct: number;
   requiredDays: number;
   progressDays: number;
+  durationMinutes: number; // Scaled to minutes like B+R
+  progressMinutes: number;
   status: 'available' | 'in_progress' | 'completed';
 }
 
@@ -165,6 +167,8 @@ export interface SideJob {
   costPLN: number;
   durationDays: number;
   progressDays: number;
+  durationMinutes: number; // Scaled to minutes like B+R
+  progressMinutes: number;
   status: 'available' | 'in_progress' | 'completed' | 'expired';
   hazardReductionTarget?: 'katarzyna' | 'faustyna' | 'traffic';
 }
@@ -191,6 +195,21 @@ export interface DeferredEvent {
   event: DynamicEvent;
   deferredMinutesLeft: number; // starts at 10.0, counts down to 0
   minutesDeferred: number; // elapsed minutes, +10% penalty per minute deferred
+}
+
+export interface DistrictAchievement {
+  id: 'baluty' | 'srodmiescie' | 'polesie' | 'widzew' | 'gorna';
+  districtName: string;
+  title: string;
+  description: string;
+  requirementText: string;
+  unlocked: boolean;
+  unlockedAtDay?: number;
+  statBoostLabel: string;
+  boostType: 'building_stability' | 'traffic_congestion' | 'tbm_speed' | 'contract_payout' | 'daily_operating_cost';
+  boostPercent: number; // max 5%
+  progressPercent: number; // 0 to 100
+  currentProgressText: string;
 }
 
 export interface GameState {
@@ -223,6 +242,7 @@ export interface GameState {
   logs: LogMessage[];
   totalSideIncomePLN: number;
   tenementBuildingsProtected: number;
+  completedContractsCount: number; // Total completed side jobs + citizen help jobs
   reputationHistory: { day: number; trust: number }[];
   // History & Archeology metrics requested by user:
   historicalBonesCollected: number;
@@ -232,4 +252,7 @@ export interface GameState {
   pendingIdentificationChoices: AnthropologicalBuff[] | null;
   historicalGoldDiscoveredPLN: number;
   zubardzRatEventCount: number; // 0, 1, or 2 max
+  // Prestige & Achievements system:
+  goldenShieldShards: number; // Złote Kawałki Tarczy zdobywane po ukończeniu tunelu na plusie
+  districtAchievements: DistrictAchievement[]; // Osiągnięcia dla 5 dzielnic Łodzi (max 5% boost każde)
 }
