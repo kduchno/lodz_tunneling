@@ -21,10 +21,8 @@ import {
   Sparkles,
   ClipboardList,
   Clock,
-  Layers,
   CheckCircle,
   Award,
-  Shield,
   HardDrive,
 } from 'lucide-react';
 import { GameSpeed, GameState } from '../game/types';

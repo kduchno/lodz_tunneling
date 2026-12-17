@@ -4,21 +4,8 @@
  */
 
 import React, { useState } from 'react';
-import { GameState, TBMState } from '../game/types';
-import {
-  Layers,
-  MapPin,
-  Eye,
-  Compass,
-  AlertOctagon,
-  Sparkles,
-  Building2,
-  Info,
-  Navigation,
-  Siren,
-  ShieldAlert,
-  Cpu,
-} from 'lucide-react';
+import { GameState } from '../game/types';
+import { Layers, Building2 } from 'lucide-react';
 import { sound } from '../game/audio';
 
 interface TunnelMapViewProps {

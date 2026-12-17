@@ -10,11 +10,6 @@ import {
   Radio,
   CheckCircle2,
   Clock,
-  Coins,
-  AlertTriangle,
-  Info,
-  CheckCircle,
-  XCircle,
 } from 'lucide-react';
 
 interface MilestonesAndLogsProps {

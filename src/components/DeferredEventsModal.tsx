@@ -7,11 +7,9 @@ import React from 'react';
 import { DeferredEvent } from '../game/types';
 import {
   Clock,
-  AlertTriangle,
   ArrowRight,
   Hourglass,
   X,
-  Sparkles,
 } from 'lucide-react';
 import { sound } from '../game/audio';
 

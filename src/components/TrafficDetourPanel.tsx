@@ -10,12 +10,10 @@ import {
   Bus,
   AlertTriangle,
   Truck,
-  ShieldCheck,
   Ban,
   ArrowRightLeft,
   Navigation,
   ShieldAlert,
-  Flame,
   Siren,
 } from 'lucide-react';
 import { sound } from '../game/audio';

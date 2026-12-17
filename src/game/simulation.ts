@@ -10,7 +10,6 @@ import {
   CitizenHelpJob,
   DistrictAchievement,
   DynamicEvent,
-  DynamicEventChoice,
   GameOverReason,
   GameState,
   Milestone,

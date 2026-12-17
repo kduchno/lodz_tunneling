@@ -7,18 +7,15 @@ import React, { useState } from 'react';
 import { TechUpgrade } from '../game/types';
 import {
   FlaskConical,
-  Sparkles,
   Lock,
   CheckCircle2,
   Clock,
-  Coins,
   Cpu,
   Layers,
   Volume2,
   Car,
   ShieldCheck,
   Disc,
-  Filter,
 } from 'lucide-react';
 import { sound } from '../game/audio';
 

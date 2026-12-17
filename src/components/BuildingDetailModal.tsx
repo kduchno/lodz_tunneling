@@ -14,7 +14,6 @@ import {
   Activity,
   Wrench,
   X,
-  Sparkles,
   Info,
 } from 'lucide-react';
 import { sound } from '../game/audio';

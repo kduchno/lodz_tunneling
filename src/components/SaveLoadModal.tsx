@@ -11,13 +11,9 @@ import {
   Check,
   AlertCircle,
   X,
-  FileText,
   Save,
   HardDrive,
-  Calendar,
-  Coins,
   ShieldCheck,
-  Award,
 } from 'lucide-react';
 import { GameState } from '../game/types';
 import { sound } from '../game/audio';

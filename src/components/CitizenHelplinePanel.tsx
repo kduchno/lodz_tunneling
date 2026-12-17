@@ -9,11 +9,7 @@ import {
   PhoneCall,
   MapPin,
   Clock,
-  ShieldCheck,
-  AlertCircle,
-  HelpCircle,
   CheckCircle,
-  Building,
   HeartHandshake,
   Users,
   Coins,
@@ -45,11 +41,9 @@ export const CitizenHelplinePanel: React.FC<CitizenHelplinePanelProps> = ({
   const [subView, setSubView] = useState<'complaints' | 'help_jobs'>('complaints');
 
   const unresolvedComplaints = complaints.filter((c) => !c.resolved);
-  const resolvedCount = complaints.filter((c) => c.resolved).length;
 
   const availableHelpJobs = citizenHelpJobs.filter((j) => j.status === 'available');
   const inProgressHelpJobs = citizenHelpJobs.filter((j) => j.status === 'in_progress');
-  const completedHelpJobs = citizenHelpJobs.filter((j) => j.status === 'completed');
 
   const handleOptionClick = (complaintId: string, optionIndex: number, costPLN: number) => {
     if (budgetPLN < costPLN) {

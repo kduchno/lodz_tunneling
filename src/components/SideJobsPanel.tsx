@@ -10,8 +10,6 @@ import {
   Coins,
   Clock,
   Sparkles,
-  CheckCircle2,
-  AlertTriangle,
   Radar,
   Building2,
   Cable,

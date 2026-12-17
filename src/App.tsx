@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback, useMemo } from 'react';
 import { GameSpeed, GameState, TBMState, StreetCorridor } from './game/types';
 import {
   createInitialGameState,
@@ -32,18 +32,43 @@ import { TitleScreen } from './components/TitleScreen';
 import { HeaderHUD } from './components/HeaderHUD';
 import { TunnelMapView } from './components/TunnelMapView';
 import { TBMControlPanel } from './components/TBMControlPanel';
-import { TrafficDetourPanel } from './components/TrafficDetourPanel';
-import { CitizenHelplinePanel } from './components/CitizenHelplinePanel';
-import { SideJobsPanel } from './components/SideJobsPanel';
-import { TechTreePanel } from './components/TechTreePanel';
-import { MilestonesAndLogs } from './components/MilestonesAndLogs';
-import { BuildingDetailModal } from './components/BuildingDetailModal';
-import { AnthropologyModal } from './components/AnthropologyModal';
-import { DynamicEventModal } from './components/DynamicEventModal';
-import { DeferredEventsModal } from './components/DeferredEventsModal';
-import { GameStatusModal } from './components/GameStatusModal';
-import { AchievementsModal } from './components/AchievementsModal';
-import { SaveLoadModal } from './components/SaveLoadModal';
+
+const TrafficDetourPanel = lazy(() =>
+  import('./components/TrafficDetourPanel').then((m) => ({ default: m.TrafficDetourPanel }))
+);
+const CitizenHelplinePanel = lazy(() =>
+  import('./components/CitizenHelplinePanel').then((m) => ({ default: m.CitizenHelplinePanel }))
+);
+const SideJobsPanel = lazy(() =>
+  import('./components/SideJobsPanel').then((m) => ({ default: m.SideJobsPanel }))
+);
+const TechTreePanel = lazy(() =>
+  import('./components/TechTreePanel').then((m) => ({ default: m.TechTreePanel }))
+);
+const MilestonesAndLogs = lazy(() =>
+  import('./components/MilestonesAndLogs').then((m) => ({ default: m.MilestonesAndLogs }))
+);
+const BuildingDetailModal = lazy(() =>
+  import('./components/BuildingDetailModal').then((m) => ({ default: m.BuildingDetailModal }))
+);
+const AnthropologyModal = lazy(() =>
+  import('./components/AnthropologyModal').then((m) => ({ default: m.AnthropologyModal }))
+);
+const DynamicEventModal = lazy(() =>
+  import('./components/DynamicEventModal').then((m) => ({ default: m.DynamicEventModal }))
+);
+const DeferredEventsModal = lazy(() =>
+  import('./components/DeferredEventsModal').then((m) => ({ default: m.DeferredEventsModal }))
+);
+const GameStatusModal = lazy(() =>
+  import('./components/GameStatusModal').then((m) => ({ default: m.GameStatusModal }))
+);
+const AchievementsModal = lazy(() =>
+  import('./components/AchievementsModal').then((m) => ({ default: m.AchievementsModal }))
+);
+const SaveLoadModal = lazy(() =>
+  import('./components/SaveLoadModal').then((m) => ({ default: m.SaveLoadModal }))
+);
 import {
   HardHat,
   Car,
@@ -70,7 +95,7 @@ export default function App() {
   });
 
   const [selectedTBM, setSelectedTBM] = useState<'katarzyna' | 'faustyna'>('katarzyna');
-  const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones' | 'achievements'>('tbm');
+  const [activeTab, setActiveTab] = useState<'tbm' | 'traffic' | 'citizens' | 'side_jobs' | 'tech_tree' | 'milestones'>('tbm');
   const [selectedStreetId, setSelectedStreetId] = useState<string | undefined>(undefined);
   const [isMuted, setIsMuted] = useState(sound.isMuted);
   const [audioVolume, setAudioVolume] = useState(sound.volume);
@@ -318,29 +343,50 @@ export default function App() {
     setGameState((prev) => chooseAnthropologicalBuff(prev, buffId));
   }, []);
 
+  const unlockedAchievementsCount = useMemo(
+    () => gameState.districtAchievements.filter((a) => a.unlocked).length,
+    [gameState.districtAchievements]
+  );
+
+  const unresolvedComplaintsCount = useMemo(
+    () => gameState.complaints.filter((c) => !c.resolved).length,
+    [gameState.complaints]
+  );
+
+  const activeTBM = selectedTBM === 'katarzyna' ? gameState.tbmKatarzyna : gameState.tbmFaustyna;
+
+  const activeResearch = useMemo(
+    () => gameState.techTree.find((t) => t.status === 'researching'),
+    [gameState.techTree]
+  );
+
+  const selectedBuilding = useMemo(
+    () => gameState.buildings.find((b) => b.id === gameState.selectedBuildingId) || null,
+    [gameState.buildings, gameState.selectedBuildingId]
+  );
+
   if (gameState.status === 'title') {
     return (
       <>
         <TitleScreen
           onStart={handleStartGame}
           goldenShieldShards={gameState.goldenShieldShards}
-          unlockedAchievementsCount={gameState.districtAchievements.filter((a) => a.unlocked).length}
+          unlockedAchievementsCount={unlockedAchievementsCount}
           onOpenSaveLoad={() => setIsSaveLoadModalOpen(true)}
         />
-        <SaveLoadModal
-          state={gameState}
-          isOpen={isSaveLoadModalOpen}
-          onClose={() => setIsSaveLoadModalOpen(false)}
-          onLoadGame={handleLoadGame}
-        />
+        {isSaveLoadModalOpen && (
+          <Suspense fallback={null}>
+            <SaveLoadModal
+              state={gameState}
+              isOpen={isSaveLoadModalOpen}
+              onClose={() => setIsSaveLoadModalOpen(false)}
+              onLoadGame={handleLoadGame}
+            />
+          </Suspense>
+        )}
       </>
     );
   }
-
-  const unresolvedComplaintsCount = gameState.complaints.filter((c) => !c.resolved).length;
-  const activeTBM = selectedTBM === 'katarzyna' ? gameState.tbmKatarzyna : gameState.tbmFaustyna;
-  const activeResearch = gameState.techTree.find((t) => t.status === 'researching');
-  const selectedBuilding = gameState.buildings.find((b) => b.id === gameState.selectedBuildingId) || null;
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans select-none antialiased">
@@ -492,7 +538,7 @@ export default function App() {
             className="flex items-center gap-2 px-3.5 py-2 rounded-lg font-tech font-bold transition-all cursor-pointer shrink-0 bg-neutral-900 text-neutral-300 hover:text-amber-300 hover:bg-neutral-800 border border-neutral-800"
           >
             <Award className="w-4 h-4 text-amber-400" />
-            <span>Osiągnięcia Dzielnic ({gameState.districtAchievements.filter((a) => a.unlocked).length}/5)</span>
+            <span>Osiągnięcia Dzielnic ({unlockedAchievementsCount}/5)</span>
           </button>
         </div>
 
@@ -507,116 +553,142 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'traffic' && (
-            <TrafficDetourPanel
-              streets={gameState.streets}
-              trafficFlowPercent={gameState.trafficFlowPercent}
-              onSetStreetMode={handleSetStreetMode}
-              selectedStreetId={selectedStreetId}
-            />
-          )}
+          {activeTab !== 'tbm' && (
+            <Suspense
+              fallback={
+                <div className="w-full p-8 rounded-xl bg-neutral-900 border border-neutral-800 text-center text-xs font-mono text-neutral-400">
+                  Ładowanie modułu inżynieryjnego...
+                </div>
+              }
+            >
+              {activeTab === 'traffic' && (
+                <TrafficDetourPanel
+                  streets={gameState.streets}
+                  trafficFlowPercent={gameState.trafficFlowPercent}
+                  onSetStreetMode={handleSetStreetMode}
+                  selectedStreetId={selectedStreetId}
+                />
+              )}
 
-          {activeTab === 'citizens' && (
-            <CitizenHelplinePanel
-              complaints={gameState.complaints}
-              citizenHelpJobs={gameState.citizenHelpJobs}
-              budgetPLN={gameState.budgetPLN}
-              publicTrustPercent={gameState.publicTrustPercent}
-              reputationHistory={gameState.reputationHistory}
-              onResolveComplaint={handleResolveComplaint}
-              onStartHelpJob={handleStartHelpJob}
-            />
-          )}
+              {activeTab === 'citizens' && (
+                <CitizenHelplinePanel
+                  complaints={gameState.complaints}
+                  citizenHelpJobs={gameState.citizenHelpJobs}
+                  budgetPLN={gameState.budgetPLN}
+                  publicTrustPercent={gameState.publicTrustPercent}
+                  reputationHistory={gameState.reputationHistory}
+                  onResolveComplaint={handleResolveComplaint}
+                  onStartHelpJob={handleStartHelpJob}
+                />
+              )}
 
-          {activeTab === 'tech_tree' && (
-            <TechTreePanel
-              techTree={gameState.techTree}
-              budgetPLN={gameState.budgetPLN}
-              onStartResearch={handleStartResearch}
-            />
-          )}
+              {activeTab === 'tech_tree' && (
+                <TechTreePanel
+                  techTree={gameState.techTree}
+                  budgetPLN={gameState.budgetPLN}
+                  onStartResearch={handleStartResearch}
+                />
+              )}
 
-          {activeTab === 'side_jobs' && (
-            <SideJobsPanel
-              sideJobs={gameState.sideJobs}
-              budgetPLN={gameState.budgetPLN}
-              onStartJob={handleStartJob}
-            />
-          )}
+              {activeTab === 'side_jobs' && (
+                <SideJobsPanel
+                  sideJobs={gameState.sideJobs}
+                  budgetPLN={gameState.budgetPLN}
+                  onStartJob={handleStartJob}
+                />
+              )}
 
-          {activeTab === 'milestones' && (
-            <MilestonesAndLogs
-              milestones={gameState.milestones}
-              logs={gameState.logs}
-              tbmKatarzyna={gameState.tbmKatarzyna}
-              tbmFaustyna={gameState.tbmFaustyna}
-            />
+              {activeTab === 'milestones' && (
+                <MilestonesAndLogs
+                  milestones={gameState.milestones}
+                  logs={gameState.logs}
+                  tbmKatarzyna={gameState.tbmKatarzyna}
+                  tbmFaustyna={gameState.tbmFaustyna}
+                />
+              )}
+            </Suspense>
           )}
         </div>
       </main>
 
-      {/* Building Lore & Inspection Modal */}
-      <BuildingDetailModal
-        building={selectedBuilding}
-        budgetPLN={gameState.budgetPLN}
-        onClose={handleCloseBuildingModal}
-        onInstallSensor={handleInstallSensor}
-        onReinforce={handleReinforceBuilding}
-      />
+      <Suspense fallback={null}>
+        {/* Building Lore & Inspection Modal */}
+        {selectedBuilding && (
+          <BuildingDetailModal
+            building={selectedBuilding}
+            budgetPLN={gameState.budgetPLN}
+            onClose={handleCloseBuildingModal}
+            onInstallSensor={handleInstallSensor}
+            onReinforce={handleReinforceBuilding}
+          />
+        )}
 
-      {/* Anthropological Laboratory Identification & 3 Buff Choices Modal */}
-      <AnthropologyModal
-        pendingChoices={gameState.pendingIdentificationChoices}
-        identifiedCount={gameState.identifiedPersonsCount}
-        onChooseBuff={handleChooseAnthropologicalBuff}
-        onClose={() => setGameState((prev) => ({ ...prev, pendingIdentificationChoices: null }))}
-      />
+        {/* Anthropological Laboratory Identification & 3 Buff Choices Modal */}
+        {gameState.pendingIdentificationChoices && (
+          <AnthropologyModal
+            pendingChoices={gameState.pendingIdentificationChoices}
+            identifiedCount={gameState.identifiedPersonsCount}
+            onChooseBuff={handleChooseAnthropologicalBuff}
+            onClose={() => setGameState((prev) => ({ ...prev, pendingIdentificationChoices: null }))}
+          />
+        )}
 
-      {/* Dynamic Event Modal (Geological Surprises, Vermin, Gold Cache) with Deferral */}
-      <DynamicEventModal
-        event={gameState.activeEvent}
-        budgetPLN={gameState.budgetPLN}
-        onResolveChoice={handleResolveDynamicEvent}
-        onDeferEvent={handleDeferDynamicEvent}
-        canDefer={true}
-      />
+        {/* Dynamic Event Modal (Geological Surprises, Vermin, Gold Cache) with Deferral */}
+        {gameState.activeEvent && (
+          <DynamicEventModal
+            event={gameState.activeEvent}
+            budgetPLN={gameState.budgetPLN}
+            onResolveChoice={handleResolveDynamicEvent}
+            onDeferEvent={handleDeferDynamicEvent}
+            canDefer={true}
+          />
+        )}
 
-      {/* Deferred Events Queue Modal */}
-      <DeferredEventsModal
-        deferredEvents={gameState.deferredEvents}
-        budgetPLN={gameState.budgetPLN}
-        isOpen={isDeferredModalOpen}
-        onClose={() => setIsDeferredModalOpen(false)}
-        onResolveDeferredChoice={handleResolveDeferredChoice}
-      />
+        {/* Deferred Events Queue Modal */}
+        {isDeferredModalOpen && gameState.deferredEvents.length > 0 && (
+          <DeferredEventsModal
+            deferredEvents={gameState.deferredEvents}
+            budgetPLN={gameState.budgetPLN}
+            isOpen={isDeferredModalOpen}
+            onClose={() => setIsDeferredModalOpen(false)}
+            onResolveDeferredChoice={handleResolveDeferredChoice}
+          />
+        )}
 
-      {/* District Achievements Modal */}
-      <AchievementsModal
-        isOpen={isAchievementsModalOpen}
-        onClose={() => setIsAchievementsModalOpen(false)}
-        achievements={gameState.districtAchievements}
-        goldenShieldShards={gameState.goldenShieldShards}
-      />
+        {/* District Achievements Modal */}
+        {isAchievementsModalOpen && (
+          <AchievementsModal
+            isOpen={isAchievementsModalOpen}
+            onClose={() => setIsAchievementsModalOpen(false)}
+            achievements={gameState.districtAchievements}
+            goldenShieldShards={gameState.goldenShieldShards}
+          />
+        )}
 
-      {/* Local Disk Save / Load Modal */}
-      <SaveLoadModal
-        state={gameState}
-        isOpen={isSaveLoadModalOpen}
-        onClose={() => setIsSaveLoadModalOpen(false)}
-        onLoadGame={handleLoadGame}
-      />
+        {/* Local Disk Save / Load Modal */}
+        {isSaveLoadModalOpen && (
+          <SaveLoadModal
+            state={gameState}
+            isOpen={isSaveLoadModalOpen}
+            onClose={() => setIsSaveLoadModalOpen(false)}
+            onLoadGame={handleLoadGame}
+          />
+        )}
 
-      {/* Outcome / Pause Modals */}
-      <GameStatusModal
-        state={gameState}
-        onResume={() => {
-          setGameState((prev) => ({ ...prev, status: 'playing', speed: 1, isPlanningMode: false }));
-        }}
-        onRestart={handleRestart}
-        onPrestigeReset={handlePrestigeReset}
-        onReturnToTitle={handleReturnToTitle}
-        onEnterPlanningMode={handleEnterPlanningMode}
-      />
+        {/* Outcome / Pause Modals */}
+        {(gameState.status === 'gameover' || (gameState.status === 'paused' && !gameState.isPlanningMode)) && (
+          <GameStatusModal
+            state={gameState}
+            onResume={() => {
+              setGameState((prev) => ({ ...prev, status: 'playing', speed: 1, isPlanningMode: false }));
+            }}
+            onRestart={handleRestart}
+            onPrestigeReset={handlePrestigeReset}
+            onReturnToTitle={handleReturnToTitle}
+            onEnterPlanningMode={handleEnterPlanningMode}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

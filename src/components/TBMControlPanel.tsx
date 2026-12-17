@@ -11,14 +11,11 @@ import {
   Gauge,
   Sliders,
   AlertTriangle,
-  CheckCircle2,
   Disc,
   Play,
   Pause,
   Layers,
-  Sparkles,
   Droplets,
-  ShieldAlert,
   Zap,
 } from 'lucide-react';
 import { sound } from '../game/audio';

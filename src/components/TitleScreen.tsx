@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { ArrowRight, ShieldAlert, Award, Compass, HardHat, TrainFront, HardDrive } from 'lucide-react';
+import { ArrowRight, ShieldAlert, HardHat, TrainFront, HardDrive } from 'lucide-react';
 import { sound } from '../game/audio';
 
 interface TitleScreenProps {
